@@ -131,11 +131,23 @@ CREATE INDEX ix_device_family_brand ON device_family (brand_id);
 CREATE TABLE device_signal (
     family_id TEXT NOT NULL REFERENCES device_family(id),
     kind      TEXT NOT NULL CHECK (kind IN ('oui_vendor','mdns','upnp','snmp_enterprise','snmp_sysdescr','http','tls',
-                                            'ssh','dhcp_vendor_class','hostname','discovery')),
-    pattern   TEXT NOT NULL,                 -- regex (case-insensitive), or the exact value for oui_vendor / snmp_enterprise
+                                            'ssh','dhcp_vendor_class','hostname','discovery','snmp_objectid')),
+    pattern   TEXT NOT NULL,                 -- regex (case-insensitive); exact value for oui_vendor / snmp_enterprise;
+                                             -- for snmp_objectid a dotted sysObjectID prefix (matches it and everything below)
     PRIMARY KEY (family_id, kind, pattern)
 );
 CREATE INDEX ix_device_signal_kind ON device_signal (kind, pattern);
+
+-- Individual models of a family, keyed by their exact sysObjectID (from the maker's MIB files).
+CREATE TABLE device_model (
+    family_id     TEXT NOT NULL REFERENCES device_family(id),
+    sys_object_id TEXT NOT NULL,             -- dotted, e.g. 1.3.6.1.4.1.9.1.2435
+    model         TEXT NOT NULL,             -- e.g. C9300-24T, or the MIB name when no model number is known
+    description   TEXT,
+    status        TEXT CHECK (status IN ('current','end-of-sale','end-of-support')),
+    PRIMARY KEY (family_id, sys_object_id)
+);
+CREATE INDEX ix_device_model_oid ON device_model (sys_object_id);
 
 -- Ports a family usually has open, most telling first (ports_tcp / ports_udp).
 CREATE TABLE device_port (

@@ -149,13 +149,15 @@ public class ReferenceDbTests
         Assert.True(Build(Good, dev).Ok);
         Assert.False(Build(Good, dev + "\n" + dev).Ok);
         Assert.False(Build(Good, dev.Replace("SecurityCamera", "Toaster")).Ok);
+        Assert.False(Build(Good, dev.Replace("}", ",\"snmp_objectid\":[\"9.1.2\"]}")).Ok);
+        Assert.False(Build(Good, dev.Replace("}", ",\"models\":[{\"model\":\"A\",\"oid\":\"1.3.6.1.4.1.9.1.1\",\"status\":\"old\"}]}")).Ok);
     }
 
     [Fact]
     public void Built_file_holds_devices_signals_ports_and_talk()
     {
         var path = Path.Combine(Path.GetTempPath(), $"refdb-keep-{Guid.NewGuid():N}.db");
-        const string dev = """{"id":"x-ups","type":"Ups","vendor":"X Power","family":"X card","description":"A UPS card.","confidence":"documented","source":"https://example.com/c","snmp_enterprise":[318],"ports_tcp":[80,443],"ports_udp":[161],"special":["Telnet on by default"],"talk":[{"via":"snmp","port":161,"proto":"udp","access":"read-only","gives":["model","battery"],"where":"UPS-MIB"}]}""";
+        const string dev = """{"id":"x-ups","type":"Ups","vendor":"X Power","family":"X card","description":"A UPS card.","confidence":"documented","source":"https://example.com/c","snmp_enterprise":[318],"snmp_objectid":["1.3.6.1.4.1.318.1.3"],"models":[{"model":"AP9630","oid":"1.3.6.1.4.1.318.1.3.27","status":"current"},{"model":"AP9617","oid":"1.3.6.1.4.1.318.1.3.10","status":"end-of-support"}],"ports_tcp":[80,443],"ports_udp":[161],"special":["Telnet on by default"],"talk":[{"via":"snmp","port":161,"proto":"udp","access":"read-only","gives":["model","battery"],"where":"UPS-MIB"}]}""";
         try
         {
             var r = ReferenceBuilder.Build(new(Encoding.UTF8.GetBytes(Iana), Good, "{\"lists\":[]}", "", dev, []), path);
@@ -163,6 +165,9 @@ public class ReferenceDbTests
             using var db = ReferenceDb.OpenFile(path);
             Assert.Equal(1L, Scalar(db, "SELECT COUNT(*) FROM device_signal WHERE kind='snmp_enterprise' AND pattern='318'"));
             Assert.Equal(3L, Scalar(db, "SELECT COUNT(*) FROM device_port WHERE family_id='x-ups'"));
+            Assert.Equal(1L, Scalar(db, "SELECT COUNT(*) FROM device_signal WHERE kind='snmp_objectid' AND pattern='1.3.6.1.4.1.318.1.3'"));
+            Assert.Equal("AP9630", Scalar(db, "SELECT model FROM device_model WHERE sys_object_id='1.3.6.1.4.1.318.1.3.27'"));
+            Assert.Equal("end-of-support", Scalar(db, "SELECT status FROM device_model WHERE model='AP9617'"));
             Assert.Equal(2L, Scalar(db, "SELECT COUNT(*) FROM device_talk_gives"));
             Assert.Equal(1L, Scalar(db, "SELECT COUNT(*) FROM brand WHERE name='X Power'"));
             Assert.Equal("Google Cast", Scalar(db, "SELECT description FROM service_name WHERE name='googlecast'"));

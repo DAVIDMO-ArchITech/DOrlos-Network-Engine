@@ -42,7 +42,8 @@ Every row is checked first: valid JSON, known category, protocol, device type an
 |---|---|
 | `id`, `type`, `family`, `description`, `manage`, `fragile`, `confidence`, `notes` | `device_family` |
 | `vendor` | `device_family.brand_id` → `brand.name` (created if new) |
-| `oui_vendors`, `mdns`, `upnp`, `snmp_enterprise`, `snmp_sysdescr`, `http`, `tls`, `ssh`, `dhcp_vendor_class`, `hostname`, `discovery` | `device_signal(kind, pattern)`, one row per value |
+| `oui_vendors`, `mdns`, `upnp`, `snmp_enterprise`, `snmp_sysdescr`, `http`, `tls`, `ssh`, `dhcp_vendor_class`, `hostname`, `discovery`, `snmp_objectid` (dotted sysObjectID prefix) | `device_signal(kind, pattern)`, one row per value |
+| `models`: `[{"model","oid","description","status"}]` (status: current, end-of-sale, end-of-support) | `device_model(family_id, sys_object_id, model, description, status)` |
 | `ports_tcp`, `ports_udp` | `device_port` (in the order given) |
 | `special` | `device_special` |
 | `talk[]` (`via`, `port`, `proto`, `access`, `where`, `source`, `notes`) | `device_talk` |

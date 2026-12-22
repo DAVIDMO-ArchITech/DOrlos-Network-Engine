@@ -27,7 +27,8 @@ public static class ReferenceBuilder
     public static readonly string[] Confidences = ["documented", "advisory", "observed", "community", "seed"];
     public static readonly string[] Lists = ["server-list", "quick", "standard", "deep"];
     public static readonly string[] SignalKinds =
-        ["oui_vendors", "mdns", "upnp", "snmp_enterprise", "snmp_sysdescr", "http", "tls", "ssh", "dhcp_vendor_class", "hostname", "discovery"];
+        ["oui_vendors", "mdns", "upnp", "snmp_enterprise", "snmp_sysdescr", "http", "tls", "ssh", "dhcp_vendor_class", "hostname", "discovery", "snmp_objectid"];
+    public static readonly string[] ModelStatus = ["current", "end-of-sale", "end-of-support"];
     public static readonly string[] TalkAccess = ["none", "read-only", "login", "sends"];
 
     /// <summary>The inputs. Text of each JSON Lines file; null or empty means "none".</summary>
@@ -179,6 +180,10 @@ public static class ReferenceBuilder
                 foreach (var kind in SignalKinds)
                     foreach (var v in Values(d, kind))
                         Insert(db, tx, "INSERT OR IGNORE INTO device_signal VALUES($i,$k,$v)", ("$i", id), ("$k", kind == "oui_vendors" ? "oui_vendor" : kind), ("$v", v));
+                if (d.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
+                    foreach (var m in models.EnumerateArray())
+                        Insert(db, tx, "INSERT OR IGNORE INTO device_model VALUES($f,$o,$m,$d,$s)", ("$f", id), ("$o", Str(m, "oid")), ("$m", Str(m, "model")),
+                            ("$d", (object?)StrOrNull(m, "description") ?? DBNull.Value), ("$s", (object?)StrOrNull(m, "status") ?? DBNull.Value));
                 foreach (var proto in new[] { "tcp", "udp" })
                 {
                     int n = 0;
@@ -260,6 +265,8 @@ public static class ReferenceBuilder
         }
     }
 
+    private static readonly System.Text.RegularExpressions.Regex Oid = new(@"^1\.3\.6\.1\.4\.1(\.\d+)+$");
+
     private static void CheckDevices(List<JsonElement> rows, Dictionary<string, string> deviceTypes, List<string> errors)
     {
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -275,6 +282,15 @@ public static class ReferenceBuilder
             foreach (var proto in new[] { "ports_tcp", "ports_udp" })
                 foreach (var p in Values(d, proto))
                     if (!int.TryParse(p, out int n) || n is < 0 or > 65535) errors.Add($"{where}: {proto} has \"{p}\", not a port");
+            foreach (var o in Values(d, "snmp_objectid"))
+                if (!Oid.IsMatch(o)) errors.Add($"{where}: snmp_objectid \"{o}\" is not a dotted enterprise OID");
+            if (d.TryGetProperty("models", out var models) && models.ValueKind == JsonValueKind.Array)
+                foreach (var m in models.EnumerateArray())
+                {
+                    if (!Oid.IsMatch(Str(m, "oid"))) errors.Add($"{where}: model \"{Str(m, "model")}\" has oid \"{Str(m, "oid")}\", not a dotted enterprise OID");
+                    if (Str(m, "model").Length == 0) errors.Add($"{where}: a model has no name");
+                    if (StrOrNull(m, "status") is { } st && !ModelStatus.Contains(st)) errors.Add($"{where}: model status \"{st}\" is not one of {string.Join(", ", ModelStatus)}");
+                }
             if (d.TryGetProperty("talk", out var talk) && talk.ValueKind == JsonValueKind.Array)
                 foreach (var t in talk.EnumerateArray())
                 {

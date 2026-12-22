@@ -17,7 +17,15 @@ Status words: **done**, **next**, **planned**, **spike** (prove it works before 
 | 1.3 | Port database | **Built** (SQLite reference DB; IANA + our 135 known rows; both apps read it). Awaiting research rows. **Massive: every port, 0–65535, TCP and UDP separately.** Each port has its **best-known service** plus every **alternative service** seen on the same number (for example 8080: HTTP proxy, then Tomcat, Jenkins, UniFi controller...). Compiled into a compressed `ports.db`, the same way as `oui.db`, by a builder tool. Merges Scanner's `PortCatalog`. See *Port database* below. | **next** |
 | 1.4 | Server port list | **Built** (`port-lists.json`, with the presets and IT.Show's probe lists). **Our** fixed list, which we edit as we go: a built-in default plus a user file that overrides it. Seeded from today's *Standard* preset. | **next** |
 | 1.5 | Smart second pass | After the first pass guesses a type, scan that type's likely ports (for example a camera gets 554, 8000, 37777 and 34567). Servers stay on the server list. | planned |
-| 1.6 | SNMP vendor IDs | IANA Private Enterprise Numbers (public): sysObjectID → maker. | planned |
+| 1.6 | SNMP vendor IDs | IANA Private Enterprise Numbers (public): sysObjectID → maker. Exact sysObjectID matching (`snmp_objectid` signal) and the `device_model` table: 15,229 models in 502 families. | **done** |
+| 1.7 | Device signals beyond SNMP | Many common US devices have no SNMP: home mesh Wi-Fi (**ASUS ZenWiFi**, eero, Nest Wifi), ISP gateways, cloud cameras, desk phones. Recognize them by MAC maker, web title, mDNS/UPnP names, TLS names and SIP banners. Desk phones (Yealink and others) don't need SNMP monitoring; identify them, and monitor the phone system instead. | planned |
+
+**Look into later (deeper searches, may need human help):**
+- **3CX and FreePBX:** how to identify and monitor them (web UI, SIP, APIs, any SNMP from the host).
+- **AMI MegaRAC:** branded MIB set, or a MIB said to work with it (BMC in many white-box and Supermicro-style servers). Do last if it's the only holdout.
+- **Hanwha, Avigilon, Sierra Wireless, Yealink:** MIB only from the device or a sign-in portal.
+- **Mitel and HPE Aruba CX:** maker MIBs are marked confidential; find another route.
+- MIB gathering record: `C:\projects\Network Suite — MIB Download Progress.md`.
 
 Categories to start with:
 - **Network:** router, switch, access point, firewall, modem/ONT
