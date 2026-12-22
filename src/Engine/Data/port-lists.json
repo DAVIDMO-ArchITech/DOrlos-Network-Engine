@@ -1,0 +1,67 @@
+{
+  "lists": [
+    {
+      "name": "quick",
+      "title": "Quick",
+      "ports": "22,80,443,445,3389",
+      "hint": "The ports that tell you the most, fastest",
+      "kind": "preset"
+    },
+    {
+      "name": "standard",
+      "title": "Standard",
+      "ports": "21,22,23,25,53,80,81,110,135,139,143,161,443,445,515,548,554,631,1883,3389,4899,5000,5001,5060,5900,8000,8008,8080,8443,9100,37777,62078",
+      "hint": "Remote access, web, file sharing, printers, cameras, phones",
+      "kind": "preset"
+    },
+    {
+      "name": "deep",
+      "title": "Deep",
+      "ports": "20-25,53,67,69,80-90,102,110,111,119,123,135,137-139,143,161,179,389,443,445,465,502,514,515,548,554,587,631,636,873,902,990,993,995,1080,1194,1433,1521,1723,1883,1900,2000,2049,2375,2376,3000,3074,3268,3306,3389,3478,4433,4899,5000,5001,5060,5061,5432,5500,5555,5800,5900-5910,5985,5986,6379,6443,6466,6467,7000,7547,8000-8010,8080-8090,8123,8291,8443,8728,8883,8888,9000,9090,9100,9200,9295,10000,10001,11211,17500,20000,27017,32400,34567,37777,44818,47808,49152,62078",
+      "hint": "Everything above plus databases, industrial, smart-home and admin ports",
+      "kind": "preset"
+    },
+    {
+      "name": "every",
+      "title": "Every port",
+      "ports": "1-65535",
+      "hint": "All 65,535 ports. Slow: use on a few hosts only",
+      "kind": "preset"
+    },
+    {
+      "name": "server",
+      "title": "Servers",
+      "ports": "21,22,23,25,53,80,81,110,135,139,143,161,443,445,515,548,554,631,1883,3389,4899,5000,5001,5060,5900,8000,8008,8080,8443,9100,37777,62078",
+      "hint": "Our fixed list for servers. Edit it here as we go; research only suggests changes.",
+      "kind": "server"
+    },
+    {
+      "name": "probe-http",
+      "kind": "probe",
+      "title": "Identify: plain web",
+      "ports": "80,8080,8000,8008,8880,8888,81",
+      "hint": "Web pages worth reading to tell what a device is (8080 is also UniFi inform, 8880 the UniFi guest portal)."
+    },
+    {
+      "name": "probe-https",
+      "kind": "probe",
+      "title": "Identify: secure web",
+      "ports": "443,8443,4443,10443,8843,7443,9443,11443",
+      "hint": "Secure web pages worth reading (8443 UniFi and many firewalls, 4443/10443 FortiGate and Sophos, 7443/9443/11443 UniFi consoles)."
+    },
+    {
+      "name": "probe-greeting",
+      "kind": "probe",
+      "title": "Identify: services that greet first",
+      "ports": "22,23,21",
+      "hint": "Services that send a banner before you say anything."
+    },
+    {
+      "name": "probe-other",
+      "kind": "probe",
+      "title": "Identify: open or not",
+      "ports": "6789,9100,445,3389,5000,5001",
+      "hint": "Only whether these are open matters: UniFi speed test, printing, Windows file sharing, Remote Desktop, Synology."
+    }
+  ]
+}

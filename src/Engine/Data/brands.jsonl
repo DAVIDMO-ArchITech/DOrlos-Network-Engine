@@ -1,0 +1,94 @@
+{"brand": "Fortinet", "enterprise": 12356, "usual_type": "Firewall", "profile": "fortinet", "source": "seed:it-show-vendors"}
+{"brand": "Palo Alto Networks", "enterprise": 25461, "usual_type": "Firewall", "profile": "paloalto", "source": "seed:it-show-vendors"}
+{"brand": "SonicWall", "enterprise": 8741, "usual_type": "Firewall", "profile": "sonicwall", "source": "seed:it-show-vendors"}
+{"brand": "Check Point", "enterprise": 2620, "usual_type": "Firewall", "profile": "checkpoint", "source": "seed:it-show-vendors"}
+{"brand": "Sophos", "enterprise": 2604, "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "Sophos", "enterprise": 21067, "label": "Cyberoam", "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "WatchGuard", "enterprise": 3097, "usual_type": "Firewall", "profile": "watchguard", "source": "seed:it-show-vendors"}
+{"brand": "Barracuda", "enterprise": 20632, "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "Barracuda", "enterprise": 10704, "label": "CloudGen", "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "pfSense / FreeBSD", "enterprise": 12325, "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "OPNsense", "enterprise": 13191, "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "Juniper", "enterprise": 3224, "label": "NetScreen", "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "Zyxel", "enterprise": 890, "usual_type": "Firewall", "source": "seed:it-show-vendors"}
+{"brand": "Cisco", "enterprise": 9, "usual_type": "NetworkEquipment", "profile": "cisco", "source": "seed:it-show-vendors"}
+{"brand": "Juniper Networks", "enterprise": 2636, "usual_type": "Router", "profile": "juniper", "source": "seed:it-show-vendors"}
+{"brand": "Arista", "enterprise": 30065, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "MikroTik", "enterprise": 14988, "usual_type": "Router", "profile": "mikrotik", "source": "seed:it-show-vendors"}
+{"brand": "Ubiquiti", "enterprise": 41112, "usual_type": "Router", "profile": "unifi", "source": "seed:it-show-vendors"}
+{"brand": "Ubiquiti", "enterprise": 4413, "label": "EdgeSwitch / UniFi Switch", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Cisco Meraki", "enterprise": 29671, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "HP / HPE", "enterprise": 11, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "HPE Aruba", "enterprise": 47196, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "HPE Comware", "enterprise": 25506, "label": "H3C", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Extreme Networks", "enterprise": 1916, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Brocade / Ruckus ICX", "enterprise": 1991, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Huawei", "enterprise": 2011, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Dell", "enterprise": 674, "usual_type": "Server", "source": "seed:it-show-vendors"}
+{"brand": "Dell Networking", "enterprise": 6027, "label": "Force10", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Netgear", "enterprise": 4526, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "TP-Link", "enterprise": 11863, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "D-Link", "enterprise": 171, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Allied Telesis", "enterprise": 207, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Linksys", "enterprise": 3955, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Maipu", "enterprise": 5651, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Nortel / Avaya ERS", "enterprise": 2272, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Calix", "enterprise": 6321, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Arris", "enterprise": 4115, "label": "CommScope", "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Technicolor", "enterprise": 2863, "label": "Vantiva", "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Cradlepoint", "enterprise": 20992, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Peplink / Pepwave", "enterprise": 23695, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Adtran", "enterprise": 664, "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Nokia", "enterprise": 637, "label": "Alcatel-Lucent", "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Cisco", "enterprise": 1429, "label": "Scientific Atlanta", "usual_type": "Router", "source": "seed:it-show-vendors"}
+{"brand": "Aruba", "enterprise": 14823, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Ruckus Wireless", "enterprise": 25053, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Cambium Networks", "enterprise": 17713, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Cisco Wireless", "enterprise": 14179, "label": "Airespace", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Engenius", "enterprise": 26866, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Avaya", "enterprise": 6889, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Mitel", "enterprise": 1027, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Polycom", "enterprise": 13885, "label": "Poly", "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Yealink", "enterprise": 37459, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Grandstream", "enterprise": 42397, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Sangoma / Digium", "enterprise": 22736, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "AudioCodes", "enterprise": 5003, "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Ribbon", "enterprise": 2879, "label": "Sonus", "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "Unify", "enterprise": 4329, "label": "Siemens", "usual_type": "IpPhone", "source": "seed:it-show-vendors"}
+{"brand": "APC", "enterprise": 318, "label": "Schneider Electric", "usual_type": "Ups", "profile": "apc", "source": "seed:it-show-vendors"}
+{"brand": "Eaton", "enterprise": 534, "label": "Powerware", "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Eaton", "enterprise": 705, "label": "MGE", "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "CyberPower", "enterprise": 3808, "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Vertiv", "enterprise": 476, "label": "Liebert", "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Tripp Lite", "enterprise": 850, "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Riello UPS", "enterprise": 935, "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Raritan", "enterprise": 13742, "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Server Technology", "enterprise": 1718, "usual_type": "Ups", "source": "seed:it-show-vendors"}
+{"brand": "Synology", "enterprise": 6574, "usual_type": "Nas", "profile": "synology", "source": "seed:it-show-vendors"}
+{"brand": "QNAP", "enterprise": 24681, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "NetApp", "enterprise": 789, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "TrueNAS", "enterprise": 50536, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "Dell Isilon / PowerScale", "enterprise": 12124, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "HPE Nimble", "enterprise": 37447, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "Dell Data Domain", "enterprise": 19746, "usual_type": "Nas", "source": "seed:it-show-vendors"}
+{"brand": "Microsoft", "enterprise": 311, "usual_type": "Server", "source": "seed:it-show-vendors"}
+{"brand": "VMware", "enterprise": 6876, "usual_type": "Hypervisor", "source": "seed:it-show-vendors"}
+{"brand": "Lenovo", "enterprise": 19046, "usual_type": "Server", "source": "seed:it-show-vendors"}
+{"brand": "Supermicro", "enterprise": 10876, "usual_type": "Server", "source": "seed:it-show-vendors"}
+{"brand": "Net-SNMP", "enterprise": 8072, "label": "Linux/Unix", "usual_type": "Server", "source": "seed:it-show-vendors"}
+{"brand": "Axis", "enterprise": 368, "usual_type": "SecurityCamera", "source": "seed:it-show-vendors"}
+{"brand": "Hikvision", "enterprise": 39165, "usual_type": "SecurityCamera", "source": "seed:it-show-vendors"}
+{"brand": "Dahua", "enterprise": 1004849, "usual_type": "SecurityCamera", "source": "seed:it-show-vendors"}
+{"brand": "AVTECH", "enterprise": 20916, "label": "Room Alert", "usual_type": "SmartHome", "source": "seed:it-show-vendors"}
+{"brand": "APC NetBotz", "enterprise": 5528, "usual_type": "SmartHome", "source": "seed:it-show-vendors"}
+{"brand": "Brother", "enterprise": 2435, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Canon", "enterprise": 1602, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Xerox", "enterprise": 253, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Ricoh", "enterprise": 367, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Lexmark", "enterprise": 641, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Epson", "enterprise": 1248, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Kyocera", "enterprise": 1347, "usual_type": "Printer", "source": "seed:it-show-vendors"}
+{"brand": "Fortinet", "enterprise": 12356, "usual_type": "Firewall", "profile": "fortinet", "source": "seed:it-show-vendors"}
+{"brand": "Fortinet", "enterprise": 12356, "usual_type": "NetworkEquipment", "profile": "fortiswitch", "source": "seed:it-show-vendors"}
+{"brand": "Dell Networking", "enterprise": 674, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Dell Networking", "enterprise": 674, "label": "OS10", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Plain .NET (no Windows-only APIs) so Multi-Net Scanner can still move to Linux and macOS later. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>DOrlos.Network</RootNamespace>
+    <AssemblyName>DOrlos.Network.Engine</AssemblyName>
+    <Version>0.1.0</Version>
+    <Product>D.Orlo's Network Engine</Product>
+    <Company>D.Orlo</Company>
+    <Copyright>Copyright © 2026 D.Orlo</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Offline MAC maker database, built by tools/OuiBuilder (see Data/README.md) -->
+    <EmbeddedResource Include="Data\oui.db" LogicalName="DOrlos.Network.oui.db" />
+    <!-- Reference database (ports, services, port lists, brands, device families), built by tools/ReferenceBuilder
+         from the files in Data/ and data-intake/. See docs/REFERENCE-DB.md. -->
+    <EmbeddedResource Include="Data\reference-schema.sql" LogicalName="DOrlos.Network.reference-schema.sql" />
+    <EmbeddedResource Include="Data\reference.db.br" LogicalName="DOrlos.Network.reference.db.br" Condition="Exists('Data\reference.db.br')" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DOrlos.Network.Engine.Tests" />
+  </ItemGroup>
+
+</Project>
