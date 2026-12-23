@@ -68,7 +68,7 @@ Call the Windows APIs directly rather than parsing command output. They're faste
 
 | # | Item | Same as | What we get |
 |---|---|---|---|
-| 3.1 | Neighbor table (`GetIpNetTable2`) | `arp -a`, `Get-NetNeighbor` | IPv4 **and IPv6** neighbors with MAC and state, at no cost, before any packet is sent |
+| 3.1 | **Done:** neighbor table (`GetIpNetTable2`, `NeighborTable.Read`) | `arp -a`, `Get-NetNeighbor` | IPv4 **and IPv6** neighbors with MAC and state, at no cost, before any packet is sent |
 | 3.2 | Adapters (`GetAdaptersAddresses`) | `ipconfig /all` | Subnets, gateways, DNS servers, DHCP server, link speed |
 | 3.3 | Routes (`GetIpForwardTable2`) | `route print` | Which networks sit behind which gateway (for the Mapper) |
 | 3.4 | DNS client cache | `ipconfig /displaydns` | Names this PC has already resolved |
@@ -109,10 +109,10 @@ This gets us LLDP and CDP data from the switches themselves, no admin rights or 
 
 | # | Item | Status |
 |---|---|---|
-| 6.1 | **Spike:** read PktMon frames live in C# (the real-time ETW provider, rather than parsing text or `.etl` files). Prove we get full frame bytes. | spike, first |
-| 6.2 | Capture backend interface: PktMon first, Npcap if installed, "unsupported" with a reason otherwise | planned |
-| 6.3 | Frame parsers (pure code, unit-tested from saved `.pcap` samples) | planned |
-| 6.4 | "Listen" mode in the Scanner (N seconds, alongside a scan); continuous in the Monitor service | planned |
+| 6.1 | **Spike result:** the PktMon streaming API (`PktMonApi.dll`) has no published header or reference pages, so we don't call it. Instead `PktMonListener` runs the documented `pktmon` command elevated (one Windows prompt; the app stays non-admin), capturing in 15-second rounds to pcapng files the engine reads. | **done** |
+| 6.2 | Capture backend: PktMon (`PktMonListener`). Npcap if installed: later. Works on wired and Wi-Fi adapters (see *Wired, Wi-Fi and other adapters* below). | **done** (PktMon) |
+| 6.3 | Frame parsers: ARP (request, reply, probe, announcement), LLDP (incl. LLDP-MED model and 802.1 VLAN), CDP, VLAN tags; pcapng reader. Unit-tested with hand-built frames. | **done** |
+| 6.4 | "Listen" in the Scanner: Tools → Find devices (with an optional visible pktmon window, and a separate Live view console). Alongside a scan, and continuous in the Monitor service: later. | **done** (Tools) |
 
 What full ARP capture adds over `SendARP` (which only returns one MAC):
 - **Passive discovery:** devices that block ping still use ARP, so we see everything that talks.
@@ -134,6 +134,13 @@ Other frames to parse once capture works:
 - **IGMP / MLD:** multicast groups (casting, IPTV, Sonos)
 - **mDNS / SSDP / NetBIOS announcements:** heard passively, with no query sent
 - **EAPOL:** shows the port uses 802.1X
+
+### Wired, Wi-Fi and other adapters
+
+- **Wired Ethernet (including USB adapters):** hears ARP broadcasts on the whole VLAN, plus LLDP/CDP from the one switch this PC is plugged into (they never cross a switch). A switch doesn't copy other devices' unicast traffic to us, so only broadcasts and our own conversations are heard.
+- **Wi-Fi:** PktMon supports Wi-Fi adapters, but Windows has no monitor mode, so we hear only what the access point forwards to us: ARP broadcasts (fewer where the AP has broadcast or ARP suppression, and none from other clients on guest networks with client isolation). LLDP/CDP don't cross Wi-Fi, so expect none.
+- **VPN and cellular adapters:** IP only, no Ethernet frames, so no ARP or LLDP/CDP.
+- **ARP sweep and the neighbor table** work on wired and Wi-Fi alike (tested on Wi-Fi: 14 devices from a /24 in about 13 s).
 
 ## Play order
 

@@ -5,6 +5,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>DOrlos.Network</RootNamespace>
     <AssemblyName>DOrlos.Network.Engine</AssemblyName>
     <Version>0.1.0</Version>
