@@ -35,7 +35,8 @@ if (Directory.Exists(intakeRoot))
     }
 
 var inputs = new ReferenceBuilder.Inputs(iana, Text(Path.Combine(data, "ports-known.jsonl")), Text(Path.Combine(data, "port-lists.json")),
-    Text(Path.Combine(data, "brands.jsonl")), Text(Path.Combine(data, "devices.jsonl")), intake);
+    Text(Path.Combine(data, "brands.jsonl")), Text(Path.Combine(data, "devices.jsonl")), intake,
+    Text(Path.Combine(data, "enterprise-numbers.tsv")));
 
 var temp = Path.Combine(Path.GetTempPath(), $"reference-build-{Guid.NewGuid():N}.db");
 var result = ReferenceBuilder.Build(inputs, temp);

@@ -42,6 +42,11 @@ public sealed class DeviceDatabase
     private readonly Dictionary<string, Fam> _prefixes = new(StringComparer.Ordinal);
     private readonly Dictionary<int, List<Fam>> _enterprises = [];
     private readonly Dictionary<int, (string Brand, DeviceType Type)> _enterpriseBrand = [];
+    private readonly Dictionary<int, string> _ianaOrg = [];
+    private readonly List<(System.Text.RegularExpressions.Regex Rx, Fam Fam)> _descr = [];
+
+    private readonly Dictionary<string, int[]> _familyPorts = new(StringComparer.Ordinal);
+    private readonly Dictionary<DeviceType, int[]> _typePorts = [];
 
     private static readonly Lock _gate = new();
     private static DeviceDatabase? _shared;
@@ -78,13 +83,18 @@ public sealed class DeviceDatabase
         }
         using (var cmd = db.CreateCommand())
         {
-            cmd.CommandText = "SELECT family_id, kind, pattern FROM device_signal WHERE kind IN ('snmp_objectid','snmp_enterprise')";
+            cmd.CommandText = "SELECT family_id, kind, pattern FROM device_signal WHERE kind IN ('snmp_objectid','snmp_enterprise','snmp_sysdescr')";
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
                 if (!fams.TryGetValue(r.GetString(0), out var f)) continue;
                 var pattern = r.GetString(2).Trim();
-                if (r.GetString(1) == "snmp_objectid") d._prefixes.TryAdd(pattern, f);
+                if (r.GetString(1) == "snmp_sysdescr")
+                {
+                    try { d._descr.Add((new System.Text.RegularExpressions.Regex(pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(50)), f)); }
+                    catch (ArgumentException) { }
+                }
+                else if (r.GetString(1) == "snmp_objectid") d._prefixes.TryAdd(pattern, f);
                 else if (int.TryParse(pattern, out int ent))
                 {
                     if (!d._enterprises.TryGetValue(ent, out var list)) d._enterprises[ent] = list = [];
@@ -102,10 +112,56 @@ public sealed class DeviceDatabase
                 d._models.TryAdd(r.GetString(1), (f, r.GetString(2), r.IsDBNull(3) ? null : r.GetString(3), r.IsDBNull(4) ? null : r.GetString(4)));
             }
         }
+        // Likely TCP ports: per family in the research's order, and per device type by how many families have them.
+        using (var cmd = db.CreateCommand())
+        {
+            cmd.CommandText = "SELECT family_id, port FROM device_port WHERE proto = 'tcp' ORDER BY family_id, ord";
+            using var r = cmd.ExecuteReader();
+            var byFam = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+            while (r.Read())
+            {
+                if (!byFam.TryGetValue(r.GetString(0), out var l)) byFam[r.GetString(0)] = l = [];
+                l.Add(r.GetInt32(1));
+            }
+            foreach (var (id, l) in byFam) d._familyPorts[id] = l.ToArray();
+            foreach (var g in byFam.Where(kv => fams.ContainsKey(kv.Key)).GroupBy(kv => fams[kv.Key].Type))
+                d._typePorts[g.Key] = g.SelectMany(kv => kv.Value.Distinct()).GroupBy(p => p)
+                    .Where(pg => pg.Count() >= Math.Max(2, g.Count() / 20)).OrderByDescending(pg => pg.Count()).ThenBy(pg => pg.Key)
+                    .Select(pg => pg.Key).Take(40).ToArray();
+        }
+
         // A maker's enterprise number, from any model or prefix under it, so an unknown model still names its maker.
         foreach (var (oid, m) in d._models) AddBrand(d, oid, m.Fam);
         foreach (var (oid, f) in d._prefixes) AddBrand(d, oid, f);
         foreach (var (ent, list) in d._enterprises) d._enterpriseBrand.TryAdd(ent, (list[0].Brand, Common(list)));
+
+        // Brands with their enterprise numbers (brands.jsonl): a maker with no researched family still names itself.
+        try
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT e.enterprise, b.name, b.usual_type, e.label FROM brand_enterprise e JOIN brand b ON b.id = e.brand_id ORDER BY e.enterprise, b.id";
+            using var r = cmd.ExecuteReader();
+            var seen = new Dictionary<int, int>();
+            while (r.Read())
+            {
+                int ent = r.GetInt32(0);
+                var type = !r.IsDBNull(2) && Enum.TryParse<DeviceType>(r.GetString(2), out var t) ? t : DeviceType.Unknown;
+                seen[ent] = seen.GetValueOrDefault(ent) + 1;
+                if (seen[ent] == 1) d._enterpriseBrand.TryAdd(ent, (r.GetString(1), type));
+                else if (d._enterpriseBrand.TryGetValue(ent, out var cur) && cur.Type != type) d._enterpriseBrand[ent] = (cur.Brand, DeviceType.Unknown);
+            }
+        }
+        catch (SqliteException) { }
+
+        // Every other maker, from the IANA registry (missing in databases built before it was added).
+        try
+        {
+            using var cmd = db.CreateCommand();
+            cmd.CommandText = "SELECT number, org FROM snmp_enterprise";
+            using var r = cmd.ExecuteReader();
+            while (r.Read()) d._ianaOrg[r.GetInt32(0)] = r.GetString(1);
+        }
+        catch (SqliteException) { }
         return d;
     }
 
@@ -132,6 +188,24 @@ public sealed class DeviceDatabase
     /// Looks up a sysObjectID: the exact model first, then the longest family prefix, then the maker's enterprise
     /// number. Returns null for unknown makers and for IDs shared by many makers' agents (net-snmp, Windows).
     /// </summary>
+    /// <summary>
+    /// Identifies by sysObjectID first; when that names only the maker (or nothing), the sysDescr text can still name the
+    /// family: printers often share one ID across every model, and badge brands (Savin, Lanier, Copystar) show only there.
+    /// </summary>
+    public DeviceIdentity? Identify(string? sysObjectId, string? sysDescr)
+    {
+        var id = Identify(sysObjectId);
+        if (id is { Match: > SnmpMatch.Maker } || string.IsNullOrWhiteSpace(sysDescr)) return id;
+        foreach (var (rx, f) in _descr)
+        {
+            bool hit;
+            try { hit = rx.IsMatch(sysDescr); } catch (System.Text.RegularExpressions.RegexMatchTimeoutException) { hit = false; }
+            if (hit && (id == null || id.Brand.Equals(f.Brand, StringComparison.OrdinalIgnoreCase) || id.Type == DeviceType.Unknown))
+                return new(SnmpMatch.Family, f.Brand, f.Type, f.Id, f.Family, null, null, null, f.Manage);
+        }
+        return id;
+    }
+
     public DeviceIdentity? Identify(string? sysObjectId)
     {
         var oid = sysObjectId?.Trim().TrimStart('.');
@@ -156,7 +230,37 @@ public sealed class DeviceDatabase
             var f = fams[0];
             return new(SnmpMatch.Family, f.Brand, f.Type, f.Id, f.Family, null, null, null, f.Manage);
         }
-        return _enterpriseBrand.TryGetValue(ent, out var b) ? new(SnmpMatch.Maker, b.Brand, b.Type, null, null, null, null, null, null) : null;
+        if (_enterpriseBrand.TryGetValue(ent, out var b)) return new(SnmpMatch.Maker, b.Brand, b.Type, null, null, null, null, null, null);
+        return _ianaOrg.TryGetValue(ent, out var org) ? new(SnmpMatch.Maker, ShortOrg(org), DeviceType.Unknown, null, null, null, null, null, null) : null;
+    }
+
+    /// <summary>The organization that owns an SNMP enterprise number, from the IANA registry.</summary>
+    public string? EnterpriseOwner(int enterprise) => _ianaOrg.GetValueOrDefault(enterprise);
+
+    private static readonly string[] OrgSuffixes =
+        [", Inc.", ", Inc", " Inc.", " Inc", ", Ltd.", " Ltd.", " Ltd", ", LLC", " LLC", " Co.", " Corporation", " Corp.", " Corp", " GmbH", " AG", " S.A.", " B.V.", " Limited", " Industries", " Co"];
+
+    /// <summary>"Brother Industries, Ltd." → "Brother".</summary>
+    internal static string ShortOrg(string org)
+    {
+        var s = org.Trim();
+        for (bool cut = true; cut; )
+        {
+            cut = false;
+            foreach (var x in OrgSuffixes)
+                if (s.Length > x.Length + 2 && s.EndsWith(x, StringComparison.OrdinalIgnoreCase)) { s = s[..^x.Length].TrimEnd(' ', ','); cut = true; }
+        }
+        return s;
+    }
+
+    /// <summary>
+    /// TCP ports a device like this usually has open, most telling first: the family's own list when the family is
+    /// known, otherwise the ports common across that device type's families. Empty when nothing is known.
+    /// </summary>
+    public IReadOnlyList<int> LikelyPorts(string? familyId, DeviceType type)
+    {
+        if (familyId != null && _familyPorts.TryGetValue(familyId, out var f)) return f;
+        return _typePorts.TryGetValue(type, out var t) ? t : [];
     }
 
     /// <summary>Enterprise numbers used by agents that run on many makers' devices, so they don't name a maker.</summary>

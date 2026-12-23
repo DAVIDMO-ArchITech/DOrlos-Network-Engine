@@ -37,6 +37,30 @@ public static class Snmp
         catch (SocketException) { return null; }
     }
 
+    /// <summary>
+    /// The system group, trying each credential in turn (the one that worked last time first, via
+    /// <paramref name="preferred"/>). Returns the answer and the credential the device accepted.
+    /// </summary>
+    public static async Task<(SnmpInfo Info, SnmpCredential Credential)?> GetSystemAsync(uint ip, IReadOnlyList<SnmpCredential> credentials,
+        int timeoutMs, CancellationToken ct, SnmpCredential? preferred = null)
+    {
+        // All at once: a device without SNMP costs one timeout, not one per credential. The preferred one wins ties,
+        // then the order given.
+        var order = (preferred != null && credentials.Contains(preferred) ? credentials.Where(c => c != preferred).Prepend(preferred) : credentials).ToList();
+        var tries = order.Select(async cred =>
+        {
+            using var client = new SnmpClient(ip, cred, timeoutMs);
+            var v = await client.GetAsync([SysDescr, SysObjectId, SysContact, SysName, SysLocation], ct);
+            if (v is null || v.All(x => x.IsMissing)) return null;
+            string? Get(string oid) => Blank(v.FirstOrDefault(x => x.Oid == oid).AsText());
+            return new SnmpInfo(Get(SysName), Get(SysDescr), Get(SysLocation), Get(SysContact), Get(SysObjectId));
+        }).ToList();
+        var results = await Task.WhenAll(tries);
+        for (int i = 0; i < order.Count; i++)
+            if (results[i] is { } info) return (info, order[i]);
+        return null;
+    }
+
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
     // ── BER encoding ──────────────────────────────────────────────────────────

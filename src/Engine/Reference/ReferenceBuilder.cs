@@ -38,7 +38,8 @@ public static class ReferenceBuilder
         string PortLists,
         string Brands,
         string Devices,
-        IReadOnlyList<(string Name, string PortsKnown, string Devices)> Intake);
+        IReadOnlyList<(string Name, string PortsKnown, string Devices)> Intake,
+        string? EnterpriseNumbers = null);
 
     public sealed record Result(bool Ok, IReadOnlyList<string> Errors, IReadOnlyList<string> Warnings, IReadOnlyDictionary<string, int> Counts);
 
@@ -202,6 +203,17 @@ public static class ReferenceBuilder
                         foreach (var g in Values(t, "gives")) Insert(db, tx, "INSERT OR IGNORE INTO device_talk_gives VALUES($t,$g)", ("$t", tid), ("$g", g));
                     }
             }
+            int nEnt = 0;
+            foreach (var line in (inputs.EnterpriseNumbers ?? "").Split('\n'))
+            {
+                var tab = line.IndexOf('\t');
+                if (line.StartsWith('#') || tab <= 0 || !int.TryParse(line.AsSpan(0, tab), out int num)) continue;
+                var org = line[(tab + 1)..].Trim();
+                if (org.Length == 0) continue;
+                Insert(db, tx, "INSERT OR IGNORE INTO snmp_enterprise VALUES($n,$o)", ("$n", num), ("$o", org));
+                nEnt++;
+            }
+            counts["SNMP enterprise numbers"] = nEnt;
             counts["Brands"] = brandIds.Count;
             counts["Device families"] = devices.Count;
 

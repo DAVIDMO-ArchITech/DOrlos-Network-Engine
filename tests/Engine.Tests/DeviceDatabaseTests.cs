@@ -62,4 +62,37 @@ public class DeviceDatabaseTests
         Assert.Equal(12356, DeviceDatabase.Enterprise("1.3.6.1.4.1.12356"));
         Assert.Null(DeviceDatabase.Enterprise("1.3.6.1.2.1.1"));
     }
+
+    [Fact]
+    public void UnknownBrand_StillNamesMakerFromIana()
+    {
+        var id = DeviceDatabase.Shared.Identify("1.3.6.1.4.1.2590.1.1"); // Minolta Co., Ltd.: no researched family
+        Assert.NotNull(id);
+        Assert.Equal(SnmpMatch.Maker, id!.Match);
+        Assert.Equal("Minolta", id.Brand);
+        Assert.Equal("Brother Industries, Ltd.", DeviceDatabase.Shared.EnterpriseOwner(2435));
+    }
+
+    [Theory]
+    [InlineData("1.3.6.1.4.1.1552.20.14.3.3650", "canon-production-oce", DeviceType.Printer, "ColorWave 650")]
+    [InlineData("1.3.6.1.4.1.10418.17.1.4", "avocent-pm-pdu", DeviceType.Ups, "PM2024")]
+    [InlineData("1.3.6.1.4.1.2925.8", "cyclades-alterpath", DeviceType.ServerManagement, "ACS5000")]
+    [InlineData("1.3.6.1.4.1.21317.1.3.2.1", "aten-pe-pdu", DeviceType.Ups, "PN9108")]
+    public void GptMakerMibs_NameTheModel(string oid, string family, DeviceType type, string model)
+    {
+        var id = DeviceDatabase.Shared.Identify(oid);
+        Assert.NotNull(id);
+        Assert.Equal(SnmpMatch.Model, id!.Match);
+        Assert.Equal(family, id.FamilyId);
+        Assert.Equal(type, id.Type);
+        Assert.Contains(model, id.Model);
+    }
+
+    [Fact]
+    public void HpnSwitchBranch_IsAFamilyWithoutModel()
+    {
+        var id = DeviceDatabase.Shared.Identify("1.3.6.1.4.1.11.2.3.7.15.1.1.999");
+        Assert.Equal(SnmpMatch.Family, id!.Match);
+        Assert.Equal("hpe-hpn-switch", id.FamilyId);
+    }
 }

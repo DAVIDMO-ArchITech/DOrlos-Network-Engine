@@ -92,3 +92,27 @@
 {"brand": "Fortinet", "enterprise": 12356, "usual_type": "NetworkEquipment", "profile": "fortiswitch", "source": "seed:it-show-vendors"}
 {"brand": "Dell Networking", "enterprise": 674, "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
 {"brand": "Dell Networking", "enterprise": 674, "label": "OS10", "usual_type": "NetworkEquipment", "source": "seed:it-show-vendors"}
+{"brand": "Konica Minolta", "enterprise": 18334, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Sharp", "enterprise": 2385, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Toshiba TEC", "enterprise": 1129, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Toshiba", "enterprise": 186, "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "OKI", "enterprise": 2001, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "FUJIFILM Business Innovation", "enterprise": 297, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Zebra", "enterprise": 10642, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "EFI Fiery", "enterprise": 2136, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Sindoh", "enterprise": 27278, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Muratec", "enterprise": 4322, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "SATO", "enterprise": 42406, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Printronix", "enterprise": 10504, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Bixolon", "enterprise": 33550, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Citizen", "enterprise": 33241, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Honeywell / Datamax", "enterprise": 10917, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "TSC", "enterprise": 43564, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Samsung", "enterprise": 236, "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "HP Inc", "enterprise": 58515, "source": "https://www.iana.org/assignments/enterprise-numbers.txt"}
+{"brand": "Canon Production Printing (Océ)", "enterprise": 1552, "usual_type": "Printer", "source": "https://www.iana.org/assignments/enterprise-numbers"}
+{"brand": "Websense", "enterprise": 23365, "usual_type": "Firewall", "source": "https://www.iana.org/assignments/enterprise-numbers"}
+{"brand": "Astaro", "enterprise": 9789, "usual_type": "Firewall", "source": "https://www.iana.org/assignments/enterprise-numbers"}
+{"brand": "Bose", "enterprise": 6036, "usual_type": "AvConference", "source": "https://www.iana.org/assignments/enterprise-numbers"}
+{"brand": "NCR", "enterprise": 191, "usual_type": "PointOfSale", "source": "https://www.iana.org/assignments/enterprise-numbers"}
+{"brand": "Cyclades", "enterprise": 2925, "usual_type": "ServerManagement", "source": "https://www.iana.org/assignments/enterprise-numbers"}

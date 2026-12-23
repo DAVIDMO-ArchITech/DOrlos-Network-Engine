@@ -45,7 +45,7 @@ public static class DeviceTypes
         DeviceType.Router => "Router / Gateway",
         DeviceType.NetworkEquipment => "Network Equipment",
         DeviceType.Firewall => "Firewall",
-        DeviceType.Printer => "Printer / Scanner",
+        DeviceType.Printer => "Printer / Copier",
         DeviceType.SecurityCamera => "Security Camera",
         DeviceType.Nvr => "NVR / DVR",
         DeviceType.IpPhone => "IP Phone",

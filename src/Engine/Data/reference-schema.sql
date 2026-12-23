@@ -184,3 +184,8 @@ CREATE TABLE device_talk_gives (
     item    TEXT    NOT NULL,                -- 'model', 'serial', 'cpu', 'lldp-neighbors', ...
     PRIMARY KEY (talk_id, item)
 );
+-- IANA Private Enterprise Numbers: who owns each 1.3.6.1.4.1.N branch, so any SNMP device names its maker.
+CREATE TABLE snmp_enterprise (
+    number INTEGER PRIMARY KEY,
+    org    TEXT    NOT NULL
+);

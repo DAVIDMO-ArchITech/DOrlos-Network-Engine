@@ -147,11 +147,12 @@ Other frames to parse once capture works:
 1. **Done:** MAC makers into the engine; both apps switched over.
 2. **Port database, device catalog and the server port list** (1.2–1.4). **Database and port side done; device catalog tables ready, filling from research.**
 3. **Move the shared scan core,** SNMP system info and banners into the engine (Track 2.1–2.3).
-4. **Evidence model + `.mnscan` v2** (2.4–2.5).
-5. **Windows built-ins** (Track 3): quick wins with no admin.
-6. **Active discovery pack** (Track 4): merge what exists, then LLMNR, MNDP, Ubiquiti and device probes.
-7. **Smart second pass** (1.5): the catalog drives which ports to try.
+4. **Done:** Evidence model + `.mnscan` v2 (2.4–2.5).
+5. **Done:** Windows built-ins (Track 3): adapters, routes, DNS cache, IPv6 neighbors.
+6. **Done:** Active discovery pack (Track 4): WS-Discovery/ONVIF, MNDP, Ubiquiti, LLMNR, Cast, AirPlay, Roku, IPP.
+7. **Done:** Smart second pass (1.5).
 8. **PktMon spike** (6.1). Run it early, alongside step 5, because it decides how much of Track 6 is practical.
-9. **SNMP neighbors** (Track 5): what the Mapper and the Monitor need.
-10. **Capture backend + ARP/LLDP/CDP parsers + Listen mode** (6.2–6.4).
+9. **Done (switch tables):** SNMP neighbors (Track 5). SNMP v1/v2c/v3 client, Q-BRIDGE/BRIDGE/Cisco per-VLAN MAC tables, switch port per device. Untested on a real switch.
+10. **Done:** Capture backend + ARP/LLDP/CDP parsers + Listen mode (6.2–6.4), also during a scan. `ArpWatch` flags IP conflicts and a second claim on the router's address. Real capture still to test with admin.
+10a. **Done:** IANA enterprise registry (about 68,000 organizations) in the reference DB, so any SNMP device names its maker.
 11. **Mapper** consumes Tracks 3, 5 and 6 once both apps pass the engine's contract tests.
