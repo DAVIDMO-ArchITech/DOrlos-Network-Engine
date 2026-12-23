@@ -41,6 +41,9 @@ public sealed class OuiDatabase
     public DateTime BuiltUtc { get; }
     public string Sources { get; }
     public int Count => _entries.Length;
+    private int _makers = -1;
+    /// <summary>Different makers the address blocks belong to.</summary>
+    public int MakerCount => _makers >= 0 ? _makers : _makers = _entries.Select(e => e.Long).Distinct().Count();
     public string Sha256 { get; private set; } = "";
     public string Origin { get; private set; } = "";
 

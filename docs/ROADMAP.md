@@ -113,6 +113,8 @@ This gets us LLDP and CDP data from the switches themselves, no admin rights or 
 | 6.2 | Capture backend: PktMon (`PktMonListener`). Npcap if installed: later. Works on wired and Wi-Fi adapters (see *Wired, Wi-Fi and other adapters* below). | **done** (PktMon) |
 | 6.3 | Frame parsers: ARP (request, reply, probe, announcement), LLDP (incl. LLDP-MED model and 802.1 VLAN), CDP, VLAN tags; pcapng reader. Unit-tested with hand-built frames. | **done** |
 | 6.4 | "Listen" in the Scanner: Tools → Find devices (with an optional visible pktmon window, and a separate Live view console). Alongside a scan, and continuous in the Monitor service: later. | **done** (Tools) |
+| 6.5 | VLANs on a trunk: the frame parser already walks 802.1Q/QinQ tags and reads the port's native VLAN from LLDP/CDP. Left to do: keep the tag's VLAN ID, show the VLANs on the trunk and the devices on each, warn when the adapter driver strips tags. Switches on after testing. Scanner issue #51. | engine ready, UI next |
+| 6.6 | New Listen detection rules, read-only: QinQ on an access port, a VLAN the switch doesn't list for the port, unrequested ARP replies at a high rate, a device on a new VLAN. Scanner issue #51. | planned |
 
 What full ARP capture adds over `SendARP` (which only returns one MAC):
 - **Passive discovery:** devices that block ping still use ARP, so we see everything that talks.
