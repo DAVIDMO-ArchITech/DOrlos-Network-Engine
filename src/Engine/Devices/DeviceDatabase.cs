@@ -66,6 +66,12 @@ public sealed class DeviceDatabase
 
     public int ModelCount => _models.Count;
     public int FamilyPrefixCount => _prefixes.Count;
+    private int _brands = -1;
+    /// <summary>Makers with device families or exact models in the catalog (their MIB files, read into the database).</summary>
+    public int BrandCount => _brands >= 0 ? _brands
+        : _brands = _models.Values.Select(v => v.Fam.Brand).Concat(_prefixes.Values.Select(f => f.Brand)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+    /// <summary>Device families with their own sysObjectID branch.</summary>
+    public int FamilyCount => _models.Values.Select(v => v.Fam.Id).Concat(_prefixes.Values.Select(f => f.Id)).Distinct(StringComparer.Ordinal).Count();
 
     public static DeviceDatabase Load(SqliteConnection db)
     {

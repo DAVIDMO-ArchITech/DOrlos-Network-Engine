@@ -13,6 +13,9 @@ public sealed record LocalNetwork(string AdapterName, string Description, uint A
     public string Display => $"{Cidr}  ·  {AdapterName}" + (IsVirtual ? "  (virtual)" : "");
 }
 
+/// <summary>What kind of network adapter.</summary>
+public enum AdapterKind { Wired, WiFi, Virtual }
+
 public static class LocalNetworks
 {
     private static readonly string[] VirtualHints = ["Hyper-V", "vEthernet", "VirtualBox", "VMware", "WSL", "Loopback", "TAP-", "Wintun", "WireGuard", "ZeroTier", "Tailscale", "Npcap", "Docker", "VPN"];
@@ -43,6 +46,40 @@ public static class LocalNetworks
         }
         // Real adapters with a gateway first: that's almost always the network people want.
         return list.OrderBy(n => n.IsVirtual).ThenByDescending(n => n.Gateway != 0).ThenBy(n => n.AdapterName).ToList();
+    }
+
+    /// <summary>The adapter carrying this PC's default route (the one Windows uses to reach the internet), or null.
+    /// Asks Windows' routing table only; nothing is sent.</summary>
+    public static LocalNetwork? DefaultRoute(IReadOnlyList<LocalNetwork> networks)
+    {
+        int index = 0;
+        if (OperatingSystem.IsWindows())
+            try { if (GetBestInterface(0x08080808, out uint i) == 0) index = (int)i; } catch (DllNotFoundException) { } catch (EntryPointNotFoundException) { }
+        return networks.FirstOrDefault(n => index != 0 && n.InterfaceIndex == index)
+            ?? networks.FirstOrDefault(n => !n.IsVirtual && n.Gateway != 0)
+            ?? networks.FirstOrDefault();
+    }
+
+    [System.Runtime.InteropServices.DllImport("iphlpapi.dll")]
+    private static extern int GetBestInterface(uint destAddr, out uint bestIfIndex);
+
+    /// <summary>Wired, Wi-Fi or virtual (Hyper-V, VPN, WSL…).</summary>
+    public static AdapterKind Kind(LocalNetwork n) => n.IsVirtual ? AdapterKind.Virtual : n.IsWireless ? AdapterKind.WiFi : AdapterKind.Wired;
+
+    /// <summary>A Segoe Fluent Icons glyph for the kind of adapter: a wired PC, Wi-Fi waves, or a cloud for virtual.</summary>
+    public static string Glyph(AdapterKind kind) => kind switch { AdapterKind.WiFi => "\uE701", AdapterKind.Virtual => "\uE753", _ => "\uE839" };
+
+    /// <summary>
+    /// A short name for an adapter: its own name when that's short ("Ethernet", "Wi-Fi"), otherwise "Interface Wired",
+    /// "Interface WiFi" or "Interface Virtual", numbered when more than one adapter of that kind needs shortening.
+    /// </summary>
+    public static string ShortName(LocalNetwork n, IReadOnlyList<LocalNetwork> all, int maxLength = 16)
+    {
+        if (n.AdapterName.Length <= maxLength) return n.AdapterName;
+        var kind = Kind(n);
+        string label = kind switch { AdapterKind.WiFi => "Interface WiFi", AdapterKind.Virtual => "Interface Virtual", _ => "Interface Wired" };
+        var same = all.Where(a => Kind(a) == kind && a.AdapterName.Length > maxLength).Select(a => a.AdapterName).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+        return same.Count > 1 ? $"{label} {same.FindIndex(x => x.Equals(n.AdapterName, StringComparison.OrdinalIgnoreCase)) + 1}" : label;
     }
 
     /// <summary>Suggested scan text for an adapter. Very large subnets are trimmed to the /24 around this PC.</summary>
