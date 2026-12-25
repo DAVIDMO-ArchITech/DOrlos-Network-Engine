@@ -2,6 +2,10 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.50.6 (2026-12-25)
+
+- **Listening needs Windows 10 2004 or later, and now says so.** Packet Monitor (pktmon) is in Windows 10 from version 1809, but converting its captures to pcapng (`pktmon etl2pcap`) and its real-time view arrived in version 2004 (build 19041). On 1809 to 1909, `PktMonListener` started, captured, and then heard nothing, because no round could be converted. `PktMonListener.IsAvailable` is now false before build 19041 (new `MinimumBuild`), and `Start` says what's needed. Sources: Microsoft's `pktmon etl2pcap` and Packet Monitor pages (in-box from build 19041), SANS ISC diary 26186 (pktmon in the October 2018 update; pcapng conversion added in the May 2020 update). Found while making the Multi-Net Scanner 3.0 video.
+
 ## 0.50.5 (2026-12-25)
 
 - **VLAN IDs from tagged frames.** The frame parser already stepped past 802.1Q and QinQ tags to decode tagged ARP, LLDP and CDP; it now keeps each tag's VLAN ID too (`TagVlans` on `ArpSeen` and `NeighborAnnouncement`, outer tag first, priority bits removed). Together with the port VLAN that LLDP and CDP announce (`Vlan`), the engine can tell which VLAN a frame travelled on. Apps decide what to show; the trunk view builds on this.
