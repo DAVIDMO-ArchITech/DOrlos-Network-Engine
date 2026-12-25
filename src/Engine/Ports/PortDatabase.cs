@@ -142,6 +142,38 @@ public sealed class PortDatabase
     public string Describe(int port, PortProto proto = PortProto.Tcp) =>
         Short(port, proto) is { } s ? $"{port} ({s})" : port.ToString();
 
+    /// <summary>
+    /// The service that best fits a device we've already identified. Its own maker comes first (a Hikvision camera's 8000 is
+    /// Hikvision's port, not alternate web), then services linked to its device type, then the usual ranking.
+    /// </summary>
+    /// <param name="maker">The device's maker as it told us (SNMP brand or MAC maker), or null when not known.</param>
+    public PortService? BestFor(int port, DeviceType type, string? maker, PortProto proto = PortProto.Tcp)
+    {
+        var services = Lookup(port, proto).Services;
+        if (services.Count == 0) return null;
+        if (MakerWord(maker) is { } m &&
+            services.FirstOrDefault(s => s.Short.Contains(m, StringComparison.OrdinalIgnoreCase) || s.Name.Contains(m, StringComparison.OrdinalIgnoreCase)) is { } byMaker)
+            return byMaker;
+        if (type != DeviceType.Unknown && services.FirstOrDefault(s => s.Devices.Contains(type)) is { } byType)
+            return byType;
+        return services[0];
+    }
+
+    /// <summary><see cref="Short(int, PortProto)"/> for an identified device: see <see cref="BestFor"/>.</summary>
+    public string? Short(int port, DeviceType type, string? maker, PortProto proto = PortProto.Tcp) => BestFor(port, type, maker, proto)?.Short;
+
+    /// <summary>"8000 (Hikvision)" for a Hikvision camera, "8000 (HTTP-alt)" for a web server: see <see cref="BestFor"/>.</summary>
+    public string Describe(int port, DeviceType type, string? maker, PortProto proto = PortProto.Tcp) =>
+        Short(port, type, maker, proto) is { } s ? $"{port} ({s})" : port.ToString();
+
+    /// <summary>"Hikvision Digital Technology Co.,Ltd." → "Hikvision". Null when too short to match safely ("HP").</summary>
+    private static string? MakerWord(string? maker)
+    {
+        if (string.IsNullOrWhiteSpace(maker)) return null;
+        var word = maker.Trim().Split([' ', ',', '.', '-'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return word is { Length: >= 4 } ? word : null;
+    }
+
     /// <summary>"445 – Windows file sharing (SMB)": the port with the best-known service in plain words.</summary>
     public string Explain(int port, PortProto proto = PortProto.Tcp) =>
         Lookup(port, proto).Best is { } b ? $"{port} – {b.Name}" : port.ToString();
