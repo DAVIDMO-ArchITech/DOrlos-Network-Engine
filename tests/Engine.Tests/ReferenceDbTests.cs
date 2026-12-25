@@ -64,6 +64,21 @@ public class ReferenceDbTests
     }
 
     [Fact]
+    public void Port_names_follow_what_the_device_told_us()
+    {
+        var db = PortDatabase.Shared;
+        // Its maker first: a Hikvision camera's 8000 is Hikvision's port, not alternate web.
+        Assert.Equal("8000 (Hikvision)", db.Describe(8000, DeviceType.SecurityCamera, "Hikvision Digital Technology Co.,Ltd."));
+        // Then its device type: a recorder of unknown make still gets the recorder meaning.
+        Assert.Equal("Hikvision", db.Short(8000, DeviceType.Nvr, null));
+        Assert.Equal("RouterOS proxy", db.Short(8080, DeviceType.Router, null));
+        // Otherwise the usual ranking, and short makers ("HP") never match by accident.
+        Assert.Equal("8000 (HTTP-alt)", db.Describe(8000, DeviceType.Server, "HP"));
+        Assert.Equal(db.Describe(8000), db.Describe(8000, DeviceType.Unknown, null));
+        Assert.Equal("65001", db.Describe(65001, DeviceType.Nvr, "Hikvision"));
+    }
+
+    [Fact]
     public void Ranges_from_iana_cover_their_ports()
     {
         // X11 is registered as 6000-6063.
