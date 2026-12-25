@@ -154,7 +154,13 @@ def os_fields(o):
 def words(s): return {w for w in re.findall(r'[a-z0-9]{3,}', s.lower()) if w not in STOP}
 matches = defaultdict(list)   # brand index -> os list (each OS goes to its single best brand entry)
 company = defaultdict(set)    # brand index -> brand indexes that matched the same OS (same company)
+# LibreNMS definitions whose prefixes span unrelated makers, so the brand match picks the wrong company.
+# microsemitime: Symmetricom/Microsemi time servers (9070.1.2) plus one Hikvision prefix (39165.1.6). It became a
+# Hikvision "SyncServer" family and branded TimeProvider and SyncServer units as Hikvision. Without it, 9070 IDs
+# fall back to their IANA maker.
+SKIP_OS = {'microsemitime'}
 for o in oses:
+    if o['os'] in SKIP_OS: continue
     fields = os_fields(o)
     real = set(o['ents']) - GENERIC
     cands = []

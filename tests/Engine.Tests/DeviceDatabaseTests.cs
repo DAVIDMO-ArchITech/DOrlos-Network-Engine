@@ -47,6 +47,25 @@ public class DeviceDatabaseTests
         Assert.Equal("Cisco", id.Brand);
     }
 
+    // Symmetricom/Microsemi time servers (enterprise 9070) were once filed as a Hikvision family, because a LibreNMS
+    // definition listed a Hikvision prefix beside them (0.50.1). They must name their own maker, and Hikvision's
+    // own enterprise must still name Hikvision.
+    [Theory]
+    [InlineData("1.3.6.1.4.1.9070.1.2.5.7.7")]   // TimeProvider 4100
+    [InlineData("1.3.6.1.4.1.9070.1.2.5.7.4")]   // SyncServer S600
+    [InlineData("1.3.6.1.4.1.9070.1.2.5")]       // TimeProvider 5000
+    public void Time_servers_are_not_filed_under_Hikvision(string oid)
+    {
+        var id = Db.Identify(oid);
+        Assert.NotNull(id);
+        Assert.DoesNotContain("Hikvision", id.Brand, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Symmetricom", id.Brand, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Hikvision_enterprise_still_names_Hikvision() =>
+        Assert.Contains("Hikvision", Db.Identify("1.3.6.1.4.1.39165.1.999")?.Brand ?? "", StringComparison.OrdinalIgnoreCase);
+
     [Theory]
     [InlineData("1.3.6.1.4.1.8072.3.2.10")]   // net-snmp on Linux: any maker
     [InlineData("1.3.6.1.4.1.4294967.1")]     // nobody

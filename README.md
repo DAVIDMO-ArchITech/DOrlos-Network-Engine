@@ -10,7 +10,7 @@ The shared code behind **[D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO
 | Database builder | `OuiBuilder` | Downloads the public lists and builds `oui.db` (the compressed `DMNSOUI1` format). |
 | Device types | `DeviceType`, `VendorRules` | Guesses a device type (camera, printer, UPS, VM, ...) from the maker name. |
 | Reference database | `ReferenceDb`, `PortDatabase`, `PortLists` | Shared SQLite store: every port with its best-known service and alternatives (IANA registry + our list), IANA service names (for mDNS), our port presets, server list and probe lists, brands with SNMP enterprise numbers, and device families. See [docs/REFERENCE-DB.md](docs/REFERENCE-DB.md). |
-| Device database | `DeviceDatabase`, `Evidence` | Names the maker, family and often the exact model from an SNMP object ID or description: 695 families from 297 makers, built from maker MIBs and public sources listed beside each batch in `data-intake/`. |
+| Device database | `DeviceDatabase`, `Evidence` | Names the maker, family and often the exact model from an SNMP object ID or description: 694 families from 297 makers, built from maker MIBs and public sources listed beside each batch in `data-intake/`. |
 | SNMP | `Snmp`, `SnmpClient`, `SnmpCredential` | v1, v2c and v3 (MD5/SHA/SHA-256, DES/AES-128) get, walk and system info. |
 | Printers | `PrinterMib` | Model, serial, page count, status and supply levels from the standard Printer MIB. |
 | Switches | `SwitchTables` | Read-only MAC address tables, VLANs and LLDP/CDP neighbors, so a device can be placed on a switch port. |
