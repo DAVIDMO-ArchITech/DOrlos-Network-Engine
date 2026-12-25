@@ -2,6 +2,11 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.50.5 (2026-12-25)
+
+- **VLAN IDs from tagged frames.** The frame parser already stepped past 802.1Q and QinQ tags to decode tagged ARP, LLDP and CDP; it now keeps each tag's VLAN ID too (`TagVlans` on `ArpSeen` and `NeighborAnnouncement`, outer tag first, priority bits removed). Together with the port VLAN that LLDP and CDP announce (`Vlan`), the engine can tell which VLAN a frame travelled on. Apps decide what to show; the trunk view builds on this.
+- New test (QinQ outer + inner tag, untagged frame). Found while making the Multi-Net Scanner 3.0 video.
+
 ## 0.50.4 (2026-12-25)
 
 - **The engine holds the port knowledge; apps only decide how to use it.** Port lists that lived in code (the engine's own and the Multi-Net Scanner's) are now in `src/Engine/Data/port-lists.json`, merged so nothing any app had is lost:
