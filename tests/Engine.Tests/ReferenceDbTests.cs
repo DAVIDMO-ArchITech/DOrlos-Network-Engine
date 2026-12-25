@@ -79,6 +79,20 @@ public class ReferenceDbTests
     }
 
     [Fact]
+    public void Smoke_test_ports_have_their_real_meanings()
+    {
+        var db = PortDatabase.Shared;
+        Assert.Equal("1443 (Sonos)", db.Describe(1443, DeviceType.SmartSpeaker, "Sonos"));
+        Assert.Equal("4070 (HID VertX)", db.Describe(4070, DeviceType.AccessControl, "HID Global"));
+        Assert.Equal("4070 (Spotify Connect)", db.Describe(4070, DeviceType.SmartSpeaker, "Sonos"));
+        Assert.Equal("HID discovery", db.Short(4070, PortProto.Udp));
+        // The official names stay, ranked after ours.
+        Assert.Contains(db.Lookup(1443).Services, s => s.Source == PortSource.Iana && s.Short == "ies-lm");
+        // The FortiGate family's usual ports, from Fortinet's incoming-ports table, feed the smart second pass.
+        Assert.Superset(new HashSet<int> { 22, 80, 443, 541, 703, 8013 }, DeviceDatabase.Shared.LikelyPorts("fortinet-fortigate", DeviceType.Firewall).ToHashSet());
+    }
+
+    [Fact]
     public void Ranges_from_iana_cover_their_ports()
     {
         // X11 is registered as 6000-6063.

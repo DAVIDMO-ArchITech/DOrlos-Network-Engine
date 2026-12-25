@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>DOrlos.Network</RootNamespace>
     <AssemblyName>DOrlos.Network.Engine</AssemblyName>
-    <Version>0.50.2</Version>
+    <Version>0.50.3</Version>
     <Product>D.Orlo's Network Engine</Product>
     <Company>D.Orlo</Company>
     <Copyright>Copyright © 2026 D.Orlo</Copyright>
