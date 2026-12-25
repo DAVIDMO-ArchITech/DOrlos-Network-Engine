@@ -17,7 +17,11 @@ public enum ArpKind : byte
 }
 
 /// <summary>An ARP packet seen on the wire.</summary>
-public sealed record ArpSeen(ArpKind Kind, ulong SenderMac, uint SenderIp, ulong TargetMac, uint TargetIp);
+public sealed record ArpSeen(ArpKind Kind, ulong SenderMac, uint SenderIp, ulong TargetMac, uint TargetIp)
+{
+    /// <summary>VLAN IDs from the frame's 802.1Q / QinQ tags, outer tag first. Empty for an untagged frame.</summary>
+    public IReadOnlyList<int> TagVlans { get; init; } = [];
+}
 
 /// <summary>
 /// What a switch, phone, access point or router says about itself in an LLDP or CDP announcement: its name, model,
@@ -26,7 +30,11 @@ public sealed record ArpSeen(ArpKind Kind, ulong SenderMac, uint SenderIp, ulong
 public sealed record NeighborAnnouncement(
     string Protocol, ulong SourceMac, string? ChassisId, string? DeviceName, string? PortId, string? PortDescription,
     string? Software, string? Platform, string? Manufacturer, string? Serial, IReadOnlyList<IPAddress> ManagementAddresses,
-    IReadOnlyList<string> Capabilities, int? Vlan, int? TtlSeconds);
+    IReadOnlyList<string> Capabilities, int? Vlan, int? TtlSeconds)
+{
+    /// <summary>VLAN IDs from the frame's own 802.1Q / QinQ tags, outer tag first (<see cref="Vlan"/> is the port VLAN the device announced). Empty for an untagged frame.</summary>
+    public IReadOnlyList<int> TagVlans { get; init; } = [];
+}
 
 /// <summary>Turns raw Ethernet frames into ARP sightings and LLDP/CDP announcements. Everything else is ignored.</summary>
 public static class Frames
@@ -41,19 +49,23 @@ public static class Frames
         ulong dst = MacAddress.FromBytes(f[..6]), src = MacAddress.FromBytes(f[6..12]);
         int pos = 12;
         ushort type = BinaryPrimitives.ReadUInt16BigEndian(f[pos..]);
+        List<int>? tags = null;
         while ((type == EtherVlan || type == EtherQinQ) && f.Length >= pos + 6)
         {
+            // Tag control info: 3 bits priority, 1 bit drop-eligible, 12 bits VLAN ID.
+            (tags ??= []).Add(BinaryPrimitives.ReadUInt16BigEndian(f[(pos + 2)..]) & 0x0FFF);
             pos += 4;
             type = BinaryPrimitives.ReadUInt16BigEndian(f[pos..]);
         }
         pos += 2;
         var body = f[pos..];
-        if (type == EtherArp) return ParseArp(body);
-        if (type == EtherLldp) return ParseLldp(body, src);
+        IReadOnlyList<int> vlans = tags ?? (IReadOnlyList<int>)[];
+        if (type == EtherArp) return ParseArp(body) is { } a ? a with { TagVlans = vlans } : null;
+        if (type == EtherLldp) return ParseLldp(body, src) is { } l ? l with { TagVlans = vlans } : null;
         // 802.3 length field + LLC/SNAP: CDP is AA AA 03, OUI 00 00 0C, protocol 0x2000.
         if (type <= 1500 && dst == CdpMulticast && body.Length > 8 && body[0] == 0xAA && body[1] == 0xAA && body[2] == 0x03
             && body[3] == 0 && body[4] == 0 && body[5] == 0x0C && body[6] == 0x20 && body[7] == 0x00)
-            return ParseCdp(body[8..], src);
+            return ParseCdp(body[8..], src) is { } c ? c with { TagVlans = vlans } : null;
         return null;
     }
 

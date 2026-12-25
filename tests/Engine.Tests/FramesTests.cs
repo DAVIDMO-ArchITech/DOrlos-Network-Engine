@@ -40,6 +40,18 @@ public class FramesTests
     {
         var a = Assert.IsType<ArpSeen>(Frames.Parse(Eth(Bcast, Me, 0x0806, Arp(1, Me, "10.0.0.5", new byte[6], "10.0.0.1"), vlan: true)));
         Assert.Equal("10.0.0.1", IpUtil.ToText(a.TargetIp));
+        Assert.Equal([10], a.TagVlans);
+    }
+
+    [Fact]
+    public void Tag_vlans_are_kept_outer_first()
+    {
+        // QinQ: outer S-tag VLAN 100 (priority 5 set, which must not leak into the ID), inner C-tag VLAN 40.
+        byte[] f = [.. Bcast, .. Me, 0x88, 0xA8, 0xA0, 0x64, 0x81, 0x00, 0x00, 0x28, 0x08, 0x06, .. Arp(1, Me, "10.0.0.5", new byte[6], "10.0.0.1")];
+        var a = Assert.IsType<ArpSeen>(Frames.Parse(f));
+        Assert.Equal([100, 40], a.TagVlans);
+        var untagged = Assert.IsType<ArpSeen>(Frames.Parse(Eth(Bcast, Me, 0x0806, Arp(1, Me, "10.0.0.5", new byte[6], "10.0.0.1"))));
+        Assert.Empty(untagged.TagVlans);
     }
 
     [Fact]
