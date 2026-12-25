@@ -179,7 +179,7 @@ public sealed class DiscoveryListener : IDisposable
 public static class DeviceProbes
 {
     /// <summary>The ports that make a probe worth trying.</summary>
-    public static readonly int[] Ports = [8008, 8443, 7000, 8060, 631, 3493];
+    public static readonly int[] Ports = PortLists.DeviceServices.Numbers();
 
     /// <summary>Runs every probe that fits the device's open ports. Each one gives up quickly.</summary>
     public static async Task<List<DiscoveryInfo>> ProbeAsync(uint ip, IReadOnlyCollection<int> openPorts, HttpClient http, int timeoutMs, CancellationToken ct)

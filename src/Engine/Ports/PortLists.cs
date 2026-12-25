@@ -38,6 +38,20 @@ public static class PortLists
     /// <summary>The ports we always scan on servers.</summary>
     public static PortList Server => Get("server");
 
+    // The knowledge apps use to find and identify devices. Each app decides how to use it.
+    /// <summary>Plain-web ports whose pages are worth reading to tell what a device is.</summary>
+    public static PortList WebPages => Get("probe-http");
+    /// <summary>Secure-web ports whose pages are worth reading.</summary>
+    public static PortList SecureWebPages => Get("probe-https");
+    /// <summary>Services that send a plain-text greeting first.</summary>
+    public static PortList Greeting => Get("probe-greeting");
+    /// <summary>Where devices keep their own services (Cast, AirPlay, Roku, IPP, NUT ...).</summary>
+    public static PortList DeviceServices => Get("probe-device");
+    /// <summary>Ports to knock on to find devices that ignore ping.</summary>
+    public static PortList Knock => Get("knock");
+    /// <summary>Ports worth asking again on a device with flood protection.</summary>
+    public static PortList Retry => Get("probe-retry");
+
     public static IReadOnlyList<PortList> Load(SqliteConnection db)
     {
         using var c = db.CreateCommand();

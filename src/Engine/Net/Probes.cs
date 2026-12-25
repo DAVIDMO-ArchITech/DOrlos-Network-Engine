@@ -194,7 +194,8 @@ public static class PortScanner
 /// </summary>
 public static class Banners
 {
-    public static readonly int[] Ports = [21, 22, 23, 25, 110, 143, 465, 587, 993, 995, 3306, 5900, 5901, 1883];
+    /// <summary>Ports whose services greet first, from the engine's "probe-greeting" list.</summary>
+    public static readonly int[] Ports = PortLists.Greeting.Numbers();
 
     public static async Task<string?> GrabAsync(uint ip, int port, int timeoutMs, CancellationToken ct)
     {

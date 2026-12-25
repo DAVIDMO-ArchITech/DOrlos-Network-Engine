@@ -93,6 +93,22 @@ public class ReferenceDbTests
     }
 
     [Fact]
+    public void Knowledge_lists_keep_every_port_the_apps_had()
+    {
+        // 0.50.4 moved the apps' own hard-coded lists here. Each list must hold at least what every copy held, so no app
+        // gets fewer results than before.
+        static void Has(PortList l, params int[] old) => Assert.Superset(old.ToHashSet(), l.Numbers().ToHashSet());
+        Has(PortLists.WebPages, 80, 81, 8000, 8008, 8080, 8081, 8888, 3000, 5000, 9000, 7547, 8880);       // Scanner + engine
+        Has(PortLists.SecureWebPages, 443, 8443, 4433, 5001, 10443, 4443, 8843, 7443, 9443, 11443);       // Scanner + engine
+        Has(PortLists.Greeting, 21, 22, 23, 25, 110, 143, 587, 3306, 5900, 5901);                          // Banners (less TLS/binary, which never greet)
+        Has(PortLists.DeviceServices, 8008, 8443, 7000, 8060, 631, 3493);
+        Has(PortLists.Knock, 80, 443, 445, 22, 3389, 135, 139, 62078);
+        Has(PortLists.Retry, 21, 22, 23, 53, 80, 443, 445, 631, 3389, 5000, 5900, 8080, 8443, 9100);
+        Assert.Equal(PortLists.Greeting.Numbers(), Banners.Ports);
+        Assert.Equal(PortLists.DeviceServices.Numbers(), DeviceProbes.Ports);
+    }
+
+    [Fact]
     public void Ranges_from_iana_cover_their_ports()
     {
         // X11 is registered as 6000-6063.

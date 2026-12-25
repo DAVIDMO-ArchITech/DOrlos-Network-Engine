@@ -39,22 +39,22 @@
       "name": "probe-http",
       "kind": "probe",
       "title": "Identify: plain web",
-      "ports": "80,8080,8000,8008,8880,8888,81",
-      "hint": "Web pages worth reading to tell what a device is (8080 is also UniFi inform, 8880 the UniFi guest portal)."
+      "ports": "80,8080,8000,8008,8880,8888,81,8081,3000,5000,9000,7547",
+      "hint": "Web pages worth reading to tell what a device is (8080 is also UniFi inform, 8880 the UniFi guest portal, 5000 Synology, 3000 and 9000 self-hosted dashboards, 7547 a router's TR-069 service)."
     },
     {
       "name": "probe-https",
       "kind": "probe",
       "title": "Identify: secure web",
-      "ports": "443,8443,4443,10443,8843,7443,9443,11443",
-      "hint": "Secure web pages worth reading (8443 UniFi and many firewalls, 4443/10443 FortiGate and Sophos, 7443/9443/11443 UniFi consoles)."
+      "ports": "443,8443,4443,10443,5001,4433,8843,7443,9443,11443",
+      "hint": "Secure web pages worth reading (8443 UniFi and many firewalls, 4443/10443 FortiGate and Sophos, 5001 Synology, 7443/9443/11443 UniFi consoles)."
     },
     {
       "name": "probe-greeting",
       "kind": "probe",
       "title": "Identify: services that greet first",
-      "ports": "22,23,21",
-      "hint": "Services that send a banner before you say anything."
+      "ports": "21,22,23,25,110,143,587,3306,5900,5901",
+      "hint": "Services that send a plain-text banner before you say anything: FTP, SSH, Telnet, SMTP and submission, POP3, IMAP, MySQL, VNC."
     },
     {
       "name": "probe-other",
@@ -62,6 +62,27 @@
       "title": "Identify: open or not",
       "ports": "6789,9100,445,3389,5000,5001",
       "hint": "Only whether these are open matters: UniFi speed test, printing, Windows file sharing, Remote Desktop, Synology."
+    },
+    {
+      "name": "probe-device",
+      "kind": "probe",
+      "title": "Identify: device services",
+      "ports": "8008,8443,7000,8060,631,3493",
+      "hint": "Where devices keep their own services, checked on every scan: Google Cast, HTTPS-alt, AirPlay, Roku, IPP printing, NUT (UPS)."
+    },
+    {
+      "name": "knock",
+      "kind": "probe",
+      "title": "Find: ports to knock on",
+      "ports": "80,443,445,22,3389,135,139,62078",
+      "hint": "Common ports that devices which ignore ping still answer (open or refused): web, SMB, SSH, RDP, Windows RPC and NetBIOS, iPhone sync."
+    },
+    {
+      "name": "probe-retry",
+      "kind": "probe",
+      "title": "Ask again: ports worth a second try",
+      "ports": "21,22,23,53,80,443,445,631,3389,5000,5900,8080,8443,9100",
+      "hint": "Ports asked again, gently, on a device that drops part of a burst (flood protection) when it isn't clearly answering."
     }
   ]
 }
