@@ -5,8 +5,9 @@ using System.Security.Cryptography;
 namespace DOrlos.Network;
 
 /// <summary>
-/// Listens on this PC's network adapters with Packet Monitor (pktmon, built into Windows 10 1809 and later) and
-/// reports ARP packets and LLDP/CDP announcements as they are heard. Works on wired and Wi-Fi adapters.
+/// Listens on this PC's network adapters with Packet Monitor (pktmon) and reports ARP packets and LLDP/CDP announcements as they are heard. Works on wired and Wi-Fi adapters.
+/// pktmon is in Windows 10 from 1809, but its pcapng conversion and real-time view, which this class needs, arrived in
+/// Windows 10 2004 (build 19041); older builds count as not available.
 ///
 /// pktmon needs admin, but the app doesn't: a small script runs pktmon elevated (one Windows prompt), capturing in
 /// short rounds to pcapng files that this class reads and deletes. Packet Monitor runs one capture at a time on the
@@ -26,12 +27,15 @@ public sealed class PktMonListener : IAsyncDisposable
 
     public bool IsRunning => _reader is { IsCompleted: false };
 
-    /// <summary>pktmon.exe, or null when this Windows doesn't have it.</summary>
+    /// <summary>The first Windows build whose pktmon has <c>etl2pcap</c> and real-time mode: Windows 10 2004.</summary>
+    public const int MinimumBuild = 19041;
+
+    /// <summary>pktmon.exe, or null when this Windows doesn't have it (or has one too old to convert captures).</summary>
     public static string? PktMonPath
     {
         get
         {
-            if (!OperatingSystem.IsWindows()) return null;
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, MinimumBuild)) return null;
             var p = Path.Combine(Environment.SystemDirectory, "pktmon.exe");
             return File.Exists(p) ? p : null;
         }
@@ -48,7 +52,7 @@ public sealed class PktMonListener : IAsyncDisposable
     public bool Start(int roundSeconds = 15, bool showWindow = false)
     {
         if (IsRunning) return true;
-        if (PktMonPath is null) { Status?.Invoke("Packet Monitor (pktmon) isn't available on this Windows version."); return false; }
+        if (PktMonPath is null) { Status?.Invoke("Listening needs Packet Monitor from Windows 10 version 2004 or later (or Windows 11)."); return false; }
 
         _folder = Path.Combine(Path.GetTempPath(), "DOrlos", "listen-" + Convert.ToHexString(RandomNumberGenerator.GetBytes(4)));
         Directory.CreateDirectory(_folder);

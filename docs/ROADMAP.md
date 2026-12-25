@@ -104,7 +104,7 @@ This gets us LLDP and CDP data from the switches themselves, no admin rights or 
 ## Track 6 · Packet capture: reading frames as they arrive (admin)
 
 **Why capture?** Windows raw sockets only see IP traffic. ARP, LLDP, CDP and STP are layer-2 frames, so reading them in full needs a capture driver:
-- **PktMon:** built into Windows 10 1809 and later. Needs admin. Filters by EtherType or MAC. **First choice.**
+- **PktMon:** built into Windows 10 1809 and later; pcapng conversion (`etl2pcap`) and real-time mode from Windows 10 2004 (build 19041), which listening needs. Needs admin. Filters by EtherType or MAC. **First choice.**
 - **Npcap:** optional. The user installs it themselves, because the free license doesn't allow us to bundle it.
 
 | # | Item | Status |
