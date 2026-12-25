@@ -2,6 +2,16 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.50.3 (2026-12-25)
+
+- **Real meanings for ports that only had an unrelated IANA name.** New research batch `data-intake/S01-smoke-test-fixes`, each entry cited (see its `sources.md`):
+  - TCP 1443 is **Sonos** secure control (Sonos's own firewall article). It read "ies-lm".
+  - TCP 4070 is the **HID VertX / Edge** door-controller host connection (LenelS2, Senstar, AxxonSoft), then **Spotify Connect** on Sonos speakers (Sonos). UDP 4070 is HID's controller discovery service (SecurityWeek, Security Affairs, Genetec). It read "TrIPE". With 0.50.2's device-aware names, a door controller shows "HID VertX" and a Sonos shows "Spotify Connect".
+  - The official IANA names stay, ranked after ours.
+- **The FortiGate family's usual ports** grow from 443 to 443, 22, 80, 541, 8013 and 703, from Fortinet's FortiOS 7.4 incoming-ports table, so the smart second pass checks a FortiGate's management, Security Fabric and HA ports.
+- The reference database is rebuilt: **347 known port services** (was 343); 393 port/protocol pairs now carry more than one meaning.
+- New test. Found while making the Multi-Net Scanner 3.0 video (smoke-test finding #7).
+
 ## 0.50.2 (2026-12-25)
 
 - **Port names can follow what the device told us.** New `PortDatabase.BestFor`, plus `Short` and `Describe` overloads that take the device's type and maker. A port with several meanings now gets the one that fits the device: first a service named for its maker, then one linked to its device type, then the usual ranking. A Hikvision camera's 8000 reads "Hikvision", not "HTTP-alt"; a router's 8080 reads "RouterOS proxy". Makers shorter than four letters ("HP") never match by name. The old overloads are unchanged.
