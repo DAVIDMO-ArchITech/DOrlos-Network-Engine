@@ -2,6 +2,16 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.50.4 (2026-12-25)
+
+- **The engine holds the port knowledge; apps only decide how to use it.** Port lists that lived in code (the engine's own and the Multi-Net Scanner's) are now in `src/Engine/Data/port-lists.json`, merged so nothing any app had is lost:
+  - `probe-http` (web pages worth reading) gains the Scanner's 8081, 3000, 5000, 9000 and 7547; `probe-https` gains its 5001 and 4433.
+  - `probe-greeting` is now the full set of services that greet in plain text (21, 22, 23, 25, 110, 143, 587, 3306, 5900, 5901), which `Banners.Ports` reads. TLS and binary ports (465, 993, 995, 1883) were in the old code list but never gave a greeting.
+  - New lists: `probe-device` (where devices keep their own services; `DeviceProbes.Ports` reads it), `knock` (ports that devices ignoring ping still answer) and `probe-retry` (ports worth a second, gentle try on a device with flood protection).
+  - New `PortLists` accessors: `WebPages`, `SecureWebPages`, `Greeting`, `DeviceServices`, `Knock`, `Retry`.
+- IT.Show reads `probe-http`, `probe-https` and `probe-greeting`, so when it identifies a device it now also knocks on the merged-in ports. That's more coverage, at the cost of a few more knocks per device.
+- New test: every list keeps every port its old copies had. Found while making the Multi-Net Scanner 3.0 video (smoke-test finding #5).
+
 ## 0.50.3 (2026-12-25)
 
 - **Real meanings for ports that only had an unrelated IANA name.** New research batch `data-intake/S01-smoke-test-fixes`, each entry cited (see its `sources.md`):
