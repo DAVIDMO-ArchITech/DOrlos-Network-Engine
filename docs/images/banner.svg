@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#1c2638"/></pattern>
+    <radialGradient id="glowP" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7c3aed" stop-opacity="0.45"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowC" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0ea5e9" stop-opacity="0.25"/><stop offset="1" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>
+    <filter id="neon" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      .spin { animation: spin 40s linear infinite; transform-origin: 1010px 210px; }
+      .spinr { animation: spin 60s linear infinite reverse; transform-origin: 1010px 210px; }
+      .pulse { animation: pulse 3s ease-in-out infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+    </style>
+  </defs>
+  <rect width="1280" height="420" rx="22" fill="#05070d"/>
+  <rect width="1280" height="420" rx="22" fill="url(#dots)"/>
+  <circle cx="1010" cy="210" r="260" fill="url(#glowP)"/>
+  <circle cx="200" cy="380" r="300" fill="url(#glowC)"/>
+
+  <!-- title -->
+  <text x="64" y="120" font-size="20" letter-spacing="6" fill="#5b6b82" font-family="Consolas, 'Cascadia Mono', monospace">OPEN SOURCE · MIT · C# / .NET 11</text>
+  <text x="62" y="190" font-size="62" font-weight="700" fill="#f1f5f9">D.Orlo's Network</text>
+  <text x="62" y="258" font-size="62" font-weight="700" fill="#a78bfa" filter="url(#soft)">Engine</text>
+  <text x="64" y="304" font-size="21" fill="#cbd5e1">Offline network know-how for Windows apps: who made a device,</text>
+  <text x="64" y="332" font-size="21" fill="#cbd5e1">what it is, which port it's on, and how to ask it. No cloud.</text>
+
+  <!-- stat chips -->
+  <g font-family="Consolas, 'Cascadia Mono', monospace" font-size="15">
+    <rect x="64" y="356" width="196" height="34" rx="10" fill="#0b1220" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="80" y="378" fill="#fbbf24">59,678</text><text x="146" y="378" fill="#94a3b8">MAC blocks</text>
+    <rect x="272" y="356" width="226" height="34" rx="10" fill="#0b1220" stroke="#4ade80" stroke-width="1.5"/>
+    <text x="288" y="378" fill="#4ade80">14,513</text><text x="354" y="378" fill="#94a3b8">exact models</text>
+    <rect x="510" y="356" width="212" height="34" rx="10" fill="#0b1220" stroke="#fb3b64" stroke-width="1.5"/>
+    <text x="526" y="378" fill="#fb3b64">12,002</text><text x="592" y="378" fill="#94a3b8">port names</text>
+  </g>
+
+  <!-- the core -->
+  <g class="spin"><circle cx="1010" cy="210" r="172" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="10 9" opacity="0.8" filter="url(#soft)"/></g>
+  <g class="spinr"><circle cx="1010" cy="210" r="128" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 10" opacity="0.6"/></g>
+  <polygon points="1010,118 1090,164 1090,256 1010,302 930,256 930,164" fill="#0b1220" stroke="#a78bfa" stroke-width="3.5" filter="url(#neon)"/>
+  <text x="1010" y="204" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="4" fill="#f1f5f9" font-family="Consolas, 'Cascadia Mono', monospace">NETWORK</text>
+  <text x="1010" y="234" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="4" fill="#a78bfa" font-family="Consolas, 'Cascadia Mono', monospace" class="pulse">ENGINE</text>
+
+  <!-- orbit labels -->
+  <g font-family="Consolas, 'Cascadia Mono', monospace" font-size="15" fill="#f1f5f9">
+    <g><rect x="958" y="22" width="104" height="28" rx="9" fill="#0b1220" stroke="#fbbf24" stroke-width="1.5"/><text x="1010" y="41" text-anchor="middle">MAC DB</text></g>
+    <g><rect x="1132" y="88" width="120" height="28" rx="9" fill="#0b1220" stroke="#4ade80" stroke-width="1.5"/><text x="1192" y="107" text-anchor="middle">device DB</text></g>
+    <g><rect x="1140" y="300" width="104" height="28" rx="9" fill="#0b1220" stroke="#fb3b64" stroke-width="1.5"/><text x="1192" y="319" text-anchor="middle">port DB</text></g>
+    <g><rect x="958" y="372" width="104" height="28" rx="9" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/><text x="1010" y="391" text-anchor="middle">SNMP</text></g>
+    <g><rect x="770" y="300" width="112" height="28" rx="9" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/><text x="826" y="319" text-anchor="middle">listening</text></g>
+    <g><rect x="764" y="88" width="124" height="28" rx="9" fill="#0b1220" stroke="#38bdf8" stroke-width="1.5"/><text x="826" y="107" text-anchor="middle">discovery</text></g>
+  </g>
+</svg>

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#1c2638"/></pattern>
+    <filter id="neon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <style>
+      .flow { stroke-dasharray: 6 14; animation: flow 1.6s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -40; } }
+      .mono { font-family: Consolas, 'Cascadia Mono', monospace; }
+    </style>
+  </defs>
+  <rect width="1280" height="760" rx="22" fill="#05070d"/>
+  <rect width="1280" height="760" rx="22" fill="url(#dots)"/>
+
+  <text x="640" y="54" text-anchor="middle" font-size="16" letter-spacing="6" fill="#5b6b82" class="mono">THE APPS DECIDE · THE ENGINE KNOWS</text>
+
+  <!-- apps -->
+  <g>
+    <rect x="90" y="84" width="320" height="120" rx="16" fill="#0a0f1a" stroke="#38bdf8" stroke-width="2.5" filter="url(#neon)"/>
+    <line x1="90" y1="118" x2="410" y2="118" stroke="#38bdf8" stroke-opacity="0.5"/>
+    <text x="250" y="107" text-anchor="middle" font-size="14" letter-spacing="4" fill="#f1f5f9" class="mono">MULTI-NET <tspan fill="#38bdf8">SCANNER</tspan></text>
+    <text x="250" y="152" text-anchor="middle" font-size="16" fill="#cbd5e1">Scan every network at once,</text>
+    <text x="250" y="176" text-anchor="middle" font-size="16" fill="#cbd5e1">name and type every device</text>
+
+    <rect x="480" y="84" width="320" height="120" rx="16" fill="#0a0f1a" stroke="#fb3b64" stroke-width="2.5" filter="url(#neon)"/>
+    <line x1="480" y1="118" x2="800" y2="118" stroke="#fb3b64" stroke-opacity="0.5"/>
+    <text x="640" y="107" text-anchor="middle" font-size="14" letter-spacing="4" fill="#f1f5f9" class="mono">IT.<tspan fill="#fb3b64">SHOW</tspan></text>
+    <text x="640" y="152" text-anchor="middle" font-size="16" fill="#cbd5e1">Live device dashboards</text>
+    <text x="640" y="176" text-anchor="middle" font-size="16" fill="#cbd5e1">for the wall screen</text>
+
+    <rect x="870" y="84" width="320" height="120" rx="16" fill="#0a0f1a" stroke="#4ade80" stroke-width="2.5" stroke-dasharray="10 7"/>
+    <line x1="870" y1="118" x2="1190" y2="118" stroke="#4ade80" stroke-opacity="0.5"/>
+    <text x="1030" y="107" text-anchor="middle" font-size="14" letter-spacing="4" fill="#f1f5f9" class="mono">YOUR <tspan fill="#4ade80">PROJECT</tspan></text>
+    <text x="1030" y="152" text-anchor="middle" font-size="16" fill="#cbd5e1">One project reference,</text>
+    <text x="1030" y="176" text-anchor="middle" font-size="16" fill="#cbd5e1">MIT licensed</text>
+  </g>
+
+  <!-- links -->
+  <g fill="none" stroke-width="2.5">
+    <path d="M250 204 C250 240 400 230 420 262" stroke="#38bdf8" opacity="0.5"/>
+    <path d="M250 204 C250 240 400 230 420 262" stroke="#f1f5f9" class="flow"/>
+    <path d="M640 204 L640 262" stroke="#fb3b64" opacity="0.5"/>
+    <path d="M640 204 L640 262" stroke="#f1f5f9" class="flow"/>
+    <path d="M1030 204 C1030 240 880 230 860 262" stroke="#4ade80" opacity="0.5"/>
+    <path d="M1030 204 C1030 240 880 230 860 262" stroke="#f1f5f9" class="flow"/>
+  </g>
+
+  <!-- engine -->
+  <rect x="60" y="262" width="1160" height="270" rx="22" fill="#a78bfa" fill-opacity="0.05" stroke="#a78bfa" stroke-width="2" stroke-dasharray="12 8"/>
+  <rect x="84" y="250" width="290" height="26" fill="#05070d"/>
+  <text x="96" y="269" font-size="17" font-weight="700" letter-spacing="4" fill="#a78bfa" class="mono">D.ORLO'S NETWORK ENGINE</text>
+
+  <g>
+    <rect x="90" y="300" width="250" height="200" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+    <text x="110" y="332" font-size="14" letter-spacing="3" fill="#38bdf8" class="mono">DISCOVERY</text>
+    <text x="110" y="362" font-size="15" fill="#cbd5e1">UPnP · mDNS · NetBIOS</text>
+    <text x="110" y="386" font-size="15" fill="#cbd5e1">IPP · AirPlay · Cast · Roku</text>
+    <text x="110" y="410" font-size="15" fill="#cbd5e1">WS-Discovery · MikroTik</text>
+    <text x="110" y="434" font-size="15" fill="#cbd5e1">Ubiquiti · Hue · Shelly</text>
+    <text x="110" y="458" font-size="15" fill="#cbd5e1">QNAP · iLO · Redfish · UniFi</text>
+    <text x="110" y="482" font-size="15" fill="#cbd5e1">VMware · NUT</text>
+
+    <rect x="362" y="300" width="250" height="200" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+    <text x="382" y="332" font-size="14" letter-spacing="3" fill="#38bdf8" class="mono">PROBES</text>
+    <text x="382" y="362" font-size="15" fill="#cbd5e1">Ping and ARP sweeps</text>
+    <text x="382" y="386" font-size="15" fill="#cbd5e1">TCP ports and greetings</text>
+    <text x="382" y="410" font-size="15" fill="#cbd5e1">Web titles, servers</text>
+    <text x="382" y="434" font-size="15" fill="#cbd5e1">and certificates</text>
+    <text x="382" y="458" font-size="15" fill="#cbd5e1">Shared folders</text>
+    <text x="382" y="482" font-size="15" fill="#cbd5e1">Neighbor table</text>
+
+    <rect x="634" y="300" width="250" height="200" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+    <text x="654" y="332" font-size="14" letter-spacing="3" fill="#38bdf8" class="mono">LISTENING</text>
+    <text x="654" y="362" font-size="15" fill="#cbd5e1">Windows Packet Monitor,</text>
+    <text x="654" y="386" font-size="15" fill="#cbd5e1">nothing to install</text>
+    <text x="654" y="410" font-size="15" fill="#cbd5e1">ARP, LLDP and CDP</text>
+    <text x="654" y="434" font-size="15" fill="#cbd5e1">802.1Q / QinQ VLAN tags</text>
+    <text x="654" y="458" font-size="15" fill="#cbd5e1">IP conflicts: two MACs,</text>
+    <text x="654" y="482" font-size="15" fill="#cbd5e1">one address</text>
+
+    <rect x="906" y="300" width="290" height="200" rx="14" fill="#0b1220" stroke="#38bdf8" stroke-width="2"/>
+    <text x="926" y="332" font-size="14" letter-spacing="3" fill="#38bdf8" class="mono">SNMP</text>
+    <text x="926" y="362" font-size="15" fill="#cbd5e1">v1, v2c and v3 (SHA-256, AES)</text>
+    <text x="926" y="386" font-size="15" fill="#cbd5e1">Printer MIB: model, serial,</text>
+    <text x="926" y="410" font-size="15" fill="#cbd5e1">pages, toner and drums</text>
+    <text x="926" y="434" font-size="15" fill="#cbd5e1">Switch MAC tables: which</text>
+    <text x="926" y="458" font-size="15" fill="#cbd5e1">port and VLAN a device is on</text>
+    <text x="926" y="482" font-size="15" fill="#cbd5e1">Read-only, always</text>
+  </g>
+
+  <!-- databases -->
+  <g fill="none" stroke-width="2.5">
+    <path d="M130 532 L130 572" stroke="#fbbf24" class="flow"/>
+    <path d="M510 532 L510 572" stroke="#4ade80" class="flow"/>
+    <path d="M890 532 L890 572" stroke="#fb3b64" class="flow"/>
+  </g>
+  <g>
+    <g transform="translate(130 600)">
+      <path d="M-70 0 v70 a70 16 0 0 0 140 0 v-70" fill="#0b1220" stroke="#fbbf24" stroke-width="2.5" filter="url(#neon)"/>
+      <ellipse cx="0" cy="0" rx="70" ry="16" fill="#0b1220" stroke="#fbbf24" stroke-width="2.5"/>
+      <path d="M-70 35 a70 16 0 0 0 140 0" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.6"/>
+      <text x="96" y="16" font-size="15" letter-spacing="3" fill="#fbbf24" class="mono">MAC DATABASE</text>
+      <text x="96" y="46" font-size="26" font-weight="700" fill="#f1f5f9">59,678 blocks</text>
+      <text x="96" y="72" font-size="15" fill="#94a3b8">34,224 makers · 700 KB · 0.2 µs</text>
+    </g>
+    <g transform="translate(510 600)">
+      <path d="M-70 0 v70 a70 16 0 0 0 140 0 v-70" fill="#0b1220" stroke="#4ade80" stroke-width="2.5" filter="url(#neon)"/>
+      <ellipse cx="0" cy="0" rx="70" ry="16" fill="#0b1220" stroke="#4ade80" stroke-width="2.5"/>
+      <path d="M-70 35 a70 16 0 0 0 140 0" fill="none" stroke="#4ade80" stroke-width="1.5" opacity="0.6"/>
+      <text x="96" y="16" font-size="15" letter-spacing="3" fill="#4ade80" class="mono">DEVICE DATABASE</text>
+      <text x="96" y="46" font-size="26" font-weight="700" fill="#f1f5f9">14,513 models</text>
+      <text x="96" y="72" font-size="15" fill="#94a3b8">255 makers · from SNMP IDs</text>
+    </g>
+    <g transform="translate(890 600)">
+      <path d="M-70 0 v70 a70 16 0 0 0 140 0 v-70" fill="#0b1220" stroke="#fb3b64" stroke-width="2.5" filter="url(#neon)"/>
+      <ellipse cx="0" cy="0" rx="70" ry="16" fill="#0b1220" stroke="#fb3b64" stroke-width="2.5"/>
+      <path d="M-70 35 a70 16 0 0 0 140 0" fill="none" stroke="#fb3b64" stroke-width="1.5" opacity="0.6"/>
+      <text x="96" y="16" font-size="15" letter-spacing="3" fill="#fb3b64" class="mono">PORT DATABASE</text>
+      <text x="96" y="46" font-size="26" font-weight="700" fill="#f1f5f9">12,002 port names</text>
+      <text x="96" y="72" font-size="15" fill="#94a3b8">maker-aware · every port list</text>
+    </g>
+  </g>
+</svg>

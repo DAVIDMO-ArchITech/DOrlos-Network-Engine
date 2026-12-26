@@ -1,0 +1,49 @@
+name: 🐞 Bug report
+description: Something in the engine doesn't work right
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a wrong maker, model or port name, use the **Device data report** instead.
+        **Please don't paste full scan results.** Describe the device instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you call or do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - MAC makers (OuiDatabase, OuiBuilder)
+        - Device database (DeviceDatabase, ReferenceBuilder)
+        - Ports (PortDatabase, PortLists)
+        - SNMP, printers or switches
+        - Discovery and probes
+        - Listening (PktMonListener, Frames, ArpWatch)
+        - Local network (adapters, routes, neighbor table)
+        - Build or tests
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Engine version or commit
+      placeholder: "0.50.6"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "e.g. Windows 11 24H2"
+  - type: textarea
+    id: message
+    attributes:
+      label: Error or stack trace (if any)
+      render: text
