@@ -108,7 +108,7 @@ The shared code behind **[D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO
 
 ## In the apps
 
-What it looks like when an app is built on it. All screenshots are from the made-up demo office network in [D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO-ArchITech/DOrlos-Multi-Net-Scanner).
+What it looks like when an app is built on it. These screens are from [D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO-ArchITech/DOrlos-Multi-Net-Scanner).
 
 <table>
 <tr>
