@@ -1,0 +1,55 @@
+name: 🏷️ Device data report
+description: A wrong maker, model, device type or port name, or a device the engine doesn't know
+labels: [device-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! These reports make the databases better for every app built on the engine.
+        **Please don't paste full scan results.** They contain names, MAC addresses and user names from your network. Only the fields below are needed.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's wrong or missing?
+      options:
+        - Wrong or missing maker (MAC address)
+        - Wrong or missing model (SNMP)
+        - Wrong device type
+        - Wrong or missing port name
+        - A device the engine doesn't recognize
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: The device
+      description: Maker and model, as printed on the device or its box.
+      placeholder: "e.g. Yealink T46U desk phone"
+    validations:
+      required: true
+  - type: textarea
+    id: clues
+    attributes:
+      label: What the device gives away
+      description: Any you have. For a MAC, the first half is enough (e.g. 80:5E:C0). For SNMP, sysObjectID and sysDescr. For ports, the port number and what really runs there.
+      placeholder: |
+        MAC prefix: 80:5E:C0
+        sysObjectID: 1.3.6.1.4.1.…
+        Open ports: 80, 443, 5060
+      render: text
+  - type: input
+    id: shown
+    attributes:
+      label: What the app showed
+      placeholder: "e.g. Unknown, or 5060 (sip) but it's the phone's web UI"
+  - type: input
+    id: source
+    attributes:
+      label: A source, if you have one
+      description: A maker document, MIB file or public page that confirms it.
+  - type: input
+    id: app
+    attributes:
+      label: App and version
+      placeholder: "e.g. Multi-Net Scanner 2.0.47"

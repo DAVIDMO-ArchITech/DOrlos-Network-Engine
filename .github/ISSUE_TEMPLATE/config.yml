@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Ask a question
+    url: https://github.com/DAVIDMO-ArchITech/DOrlos-Network-Engine/discussions/categories/q-a
+    about: Questions about using the engine go in Discussions
+  - name: 💡 Suggest a feature
+    url: https://github.com/DAVIDMO-ArchITech/DOrlos-Network-Engine/discussions/categories/ideas
+    about: Share and vote on ideas in Discussions
+  - name: 🖥️ A problem in Multi-Net Scanner itself
+    url: https://github.com/DAVIDMO-ArchITech/DOrlos-Multi-Net-Scanner/issues/new/choose
+    about: Screens, exports and reports belong to the app
