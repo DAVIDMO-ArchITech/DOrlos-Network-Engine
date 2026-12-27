@@ -75,4 +75,13 @@ public class DiscoveryTests
         Assert.Equal("Front office", attrs["printer-name"]);
         Assert.Empty(DeviceProbes.ParseIpp([2, 0, 0x04, 0x01, 0, 0, 0, 1, 0x03]));   // client-error status
     }
+
+    [Fact]
+    public void AirPlay_uuid_is_not_a_serial()
+    {
+        static byte[] Plist(string serial) => Encoding.UTF8.GetBytes(
+            $"<plist><dict><key>name</key><string>Living Room</string><key>model</key><string>3820R2</string><key>manufacturer</key><string>Roku</string><key>serialNumber</key><string>{serial}</string></dict></plist>");
+        Assert.Null(DeviceProbes.ParseAirPlay(Plist("0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0"))!.Serial);
+        Assert.Equal("ABC1234567890", DeviceProbes.ParseAirPlay(Plist("ABC1234567890"))!.Serial);
+    }
 }
