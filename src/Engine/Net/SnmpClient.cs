@@ -160,32 +160,22 @@ public sealed class SnmpClient : IDisposable
             int id = Interlocked.Increment(ref _requestId);
             var pdu = Pdu(pduType, id, nonRepeaters, maxReps, oids);
             var msg = _cred.Version == SnmpVersion.V3 ? V3Message(pdu, id, reportable: true) : Ber.Seq([.. Ber.Int((int)_cred.Version), .. Ber.Octets(Encoding.ASCII.GetBytes(_cred.Community)), .. pdu]);
-            var reply = await SendAsync(msg, ct);
-            if (reply is null) return null;
-            var parsed = Parse(reply, id, out bool timeWindow);
+            List<SnmpValue>? parsed = null;
+            bool timeWindow = false;
+            if (!await SendAsync(msg, reply => { parsed = Parse(reply, id, out timeWindow); return parsed != null || timeWindow; }, ct)) return null;
             if (parsed != null) return parsed;
             // A v3 "not in time window" report carries the device's clock: resync once and retry.
-            if (!timeWindow) return null;
         }
         return null;
     }
 
-    private async Task<byte[]?> SendAsync(byte[] msg, CancellationToken ct)
-    {
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(_timeoutMs);
-        try
-        {
-            await _udp.SendAsync(msg, _target, cts.Token);
-            while (true)
-            {
-                var r = await _udp.ReceiveAsync(cts.Token);
-                if (r.RemoteEndPoint.Address.Equals(_target.Address)) return r.Buffer;
-            }
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
-        catch (SocketException) { return null; }
-    }
+    /// <summary>
+    /// Sends <paramref name="msg"/> and waits for a reply from the device that <paramref name="accept"/> takes. Replies it
+    /// doesn't take (a late answer to an earlier request) are skipped, and a lost packet is sent again (<see cref="UdpAsk"/>).
+    /// </summary>
+    private async Task<bool> SendAsync(byte[] msg, Func<byte[], bool> accept, CancellationToken ct) =>
+        await UdpAsk.AskAsync(_udp, msg, _target, _timeoutMs,
+            r => r.RemoteEndPoint.Address.Equals(_target.Address) && accept(r.Buffer) ? r.Buffer : null, ct) is not null;
 
     private static byte[] Pdu(byte type, int id, int a, int b, IReadOnlyList<string> oids)
     {
@@ -199,10 +189,7 @@ public sealed class SnmpClient : IDisposable
     {
         int id = Interlocked.Increment(ref _requestId);
         var probe = V3Message(Pdu(0xA0, id, 0, 0, []), id, reportable: true, discovery: true);
-        var reply = await SendAsync(probe, ct);
-        if (reply is null) return false;
-        Parse(reply, id, out _, discovery: true);
-        if (_engineId.Length == 0) return false;
+        if (!await SendAsync(probe, reply => { Parse(reply, id, out _, discovery: true); return _engineId.Length > 0; }, ct)) return false;
         if (_cred.Auth != SnmpAuth.None)
         {
             _authKey = Localize(PasswordToKey(_cred.AuthPassword, _cred.Auth), _engineId, _cred.Auth);

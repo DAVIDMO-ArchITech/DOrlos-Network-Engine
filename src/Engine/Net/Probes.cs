@@ -257,10 +257,14 @@ public sealed class WebProbe : IDisposable
     public async Task<WebInfo?> ProbeAsync(uint ip, int port, bool https, CancellationToken ct)
     {
         var url = $"{(https ? "https" : "http")}://{IpUtil.ToText(ip)}{(port == (https ? 443 : 80) ? "" : $":{port}")}/";
+        // HttpClient's timeout stops at the headers when reading them first: one deadline covers the page as well, so a
+        // device that trickles its page out (or never ends it) can't hold the scan of this address.
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(_http.Timeout);
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, url);
-            using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var res = await _http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
             string? server = res.Headers.Server.Count > 0 ? res.Headers.Server.ToString() : null;
             if (server == null && res.Headers.TryGetValues("X-Powered-By", out var pb)) server = string.Join(" ", pb);
             string? realm = null;
@@ -270,10 +274,10 @@ public sealed class WebProbe : IDisposable
                 if (m.Success) realm = m.Groups[1].Value;
             }
             string? title = null;
-            var stream = await res.Content.ReadAsStreamAsync(ct);
+            var stream = await res.Content.ReadAsStreamAsync(deadline.Token);
             var buf = new byte[48 * 1024];
             int total = 0, n;
-            while (total < buf.Length && (n = await stream.ReadAsync(buf.AsMemory(total), ct)) > 0) total += n;
+            while (total < buf.Length && (n = await stream.ReadAsync(buf.AsMemory(total), deadline.Token)) > 0) total += n;
             var html = System.Text.Encoding.UTF8.GetString(buf, 0, total);
             var t = Regex.Match(html, @"<title[^>]*>\s*(.*?)\s*</title>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
             if (t.Success) title = WebUtility.HtmlDecode(Regex.Replace(t.Groups[1].Value, @"\s+", " ")).Trim();

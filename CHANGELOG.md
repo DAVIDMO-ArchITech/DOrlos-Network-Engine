@@ -2,6 +2,18 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.51.1 (2026-12-26)
+
+Quiet wrong answers found in a review. None of them crashed anything.
+
+- **A lost UDP packet no longer hides a device's SNMP, NetBIOS name or Bonjour name.** Each was one packet and one wait. If the question or the answer got lost, the device looked as if it had no SNMP (no model, printer serial, supplies or switch port) or no name, and the result changed from scan to scan. Now the question goes out again halfway through the timeout when nothing has come back (`UdpAsk`). The total wait stays the same, so scans take no longer.
+- **A late SNMP answer to an earlier request is skipped** instead of ending the request. Before, the right answer arriving a moment later was thrown away.
+- **A web page that never finishes no longer holds the scan of that address.** HttpClient's timeout stops once the headers arrive when it reads them first, so a device that trickled its page out kept that address busy until the scan was stopped. One deadline now covers the whole page.
+- **Wi-Fi devices get a switch port, behind their access point.** An access point announces "bridge" and "WLAN access point" over LLDP. It was taken for a switch, so its port counted as an uplink and the devices behind it were never placed. It now counts as an edge device, like a phone.
+- Removed old code nothing used: the first SNMP reader (`Snmp.GetSystemAsync` with a community string, `BuildGet`, `ParseResponse`). `SnmpClient` replaced it.
+- Removed `docs/ROADMAP.md` (out of date; the [project board](https://github.com/users/DAVIDMO-ArchITech/projects/3) is the plan) and a research hand-off script.
+- 6 new tests (149 in all).
+
 ## 0.51.0 (2026-12-26)
 
 - **The device classifier is in the engine** (`DeviceClassifier`). It was the Multi-Net Scanner's: every clue a scan collected (UPnP, SNMP and the device database, discovery answers, web pages, names, ports, MAC maker, TTL, greetings) votes for a type with a weight, and the strongest total wins. It keeps every vote and its reason, so apps can still show "Why we think so" and a close second. Services a computer runs still count for almost nothing. Apps pass a `DeviceClues` and get a `DeviceVerdict` back (type, confidence, reason, votes, OS guess).

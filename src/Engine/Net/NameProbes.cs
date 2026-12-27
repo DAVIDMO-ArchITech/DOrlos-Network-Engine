@@ -66,20 +66,8 @@ public static class NetBios
     {
         using var udp = new UdpClient(AddressFamily.InterNetwork);
         var id = (ushort)Random.Shared.Next(1, 0xFFFF);
-        var ep = new IPEndPoint(IpUtil.ToIp(ip), 137);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeoutMs);
-        try
-        {
-            await udp.SendAsync(BuildQuery(id), ep, cts.Token);
-            while (true)
-            {
-                var res = await udp.ReceiveAsync(cts.Token);
-                if (res.Buffer.Length >= 2 && BinaryPrimitives.ReadUInt16BigEndian(res.Buffer) == id) return Parse(res.Buffer);
-            }
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
-        catch (SocketException) { return null; }
+        return await UdpAsk.AskAsync(udp, BuildQuery(id), new IPEndPoint(IpUtil.ToIp(ip), 137), timeoutMs,
+            res => res.Buffer.Length >= 2 && BinaryPrimitives.ReadUInt16BigEndian(res.Buffer) == id ? Parse(res.Buffer) : null, ct);
     }
 }
 
@@ -178,20 +166,8 @@ public static class Mdns
         using var udp = new UdpClient(AddressFamily.InterNetwork);
         var id = (ushort)Random.Shared.Next(1, 0xFFFF);
         var query = DnsMessage.Query(id, IpUtil.ReverseName(ip), 12, unicastResponse: true);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeoutMs);
-        try
-        {
-            // A query from a non-5353 port is a "legacy unicast" query: the device replies straight back to us (RFC 6762 §6.7).
-            await udp.SendAsync(query, new IPEndPoint(IpUtil.ToIp(ip), 5353), cts.Token);
-            while (true)
-            {
-                var res = await udp.ReceiveAsync(cts.Token);
-                var name = DnsMessage.FirstAnswerName(res.Buffer, 12);
-                if (!string.IsNullOrWhiteSpace(name)) return name.TrimEnd('.');
-            }
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return null; }
-        catch (SocketException) { return null; }
+        // A query from a non-5353 port is a "legacy unicast" query: the device replies straight back to us (RFC 6762 §6.7).
+        return await UdpAsk.AskAsync(udp, query, new IPEndPoint(IpUtil.ToIp(ip), 5353), timeoutMs,
+            res => DnsMessage.FirstAnswerName(res.Buffer, 12) is { } name && !string.IsNullOrWhiteSpace(name) ? name.TrimEnd('.') : null, ct);
     }
 }

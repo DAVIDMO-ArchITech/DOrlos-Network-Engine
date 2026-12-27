@@ -53,6 +53,26 @@ public class SnmpClientTests
     private static Task WithAgent(Func<uint, int, Task> test) => FakeSnmpAgent.Run(Mib, test);
 
     [Fact]
+    public Task Lost_packet_is_sent_again_within_the_timeout() => FakeSnmpAgent.Run(Mib, async (ip, port) =>
+    {
+        using var c = new SnmpClient(ip, SnmpCredential.V2c("public"), 1000, port);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var v = await c.GetAsync(["1.3.6.1.2.1.1.5.0"], CancellationToken.None);
+        Assert.NotNull(v);
+        Assert.Equal("sw-01", v[0].AsText());
+        Assert.True(sw.ElapsedMilliseconds < 1000, "the resend must not add to the timeout");
+    }, dropFirst: 1);
+
+    [Fact]
+    public Task Late_reply_to_another_request_is_skipped() => FakeSnmpAgent.Run(Mib, async (ip, port) =>
+    {
+        using var c = new SnmpClient(ip, SnmpCredential.V2c("public"), 2000, port);
+        var v = await c.GetAsync(["1.3.6.1.2.1.1.5.0"], CancellationToken.None);
+        Assert.NotNull(v);
+        Assert.Equal("sw-01", v[0].AsText());
+    }, staleFirst: true);
+
+    [Fact]
     public Task Get_reads_values() => WithAgent(async (ip, port) =>
     {
         using var c = new SnmpClient(ip, SnmpCredential.V2c("public"), 2000, port);
