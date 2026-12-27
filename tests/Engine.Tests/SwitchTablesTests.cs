@@ -34,6 +34,28 @@ public class SwitchTablesTests
     });
 
     [Fact]
+    public Task Wifi_devices_sit_behind_their_access_point()
+    {
+        // An access point on Gi1/0/7 announcing bridge + WLAN access point, with two Wi-Fi devices learned on that port.
+        var mib = new Dictionary<string, string>(Access)
+        {
+            ["1.3.6.1.2.1.31.1.1.1.1.10007"] = "Gi1/0/7", ["1.3.6.1.2.1.17.1.4.1.2.7"] = "#10007",
+            ["1.3.6.1.2.1.17.7.1.2.2.1.2.40.0.17.34.51.68.112"] = "#7", ["1.3.6.1.2.1.17.7.1.2.2.1.3.40.0.17.34.51.68.112"] = "#3",
+            ["1.3.6.1.2.1.17.7.1.2.2.1.2.40.0.17.34.51.68.113"] = "#7", ["1.3.6.1.2.1.17.7.1.2.2.1.3.40.0.17.34.51.68.113"] = "#3",
+            ["1.0.8802.1.1.2.1.4.1.1.9.0.7.1"] = "lobby-ap", ["1.0.8802.1.1.2.1.4.1.1.12.0.7.1"] = "x:3000",  // bridge + WLAN access point
+        };
+        return FakeSnmpAgent.Run(mib, async (ip, port) =>
+        {
+            var t = (await SwitchTables.ReadAsync(ip, SnmpCredential.V2c("public"), "access-sw", 2000, CancellationToken.None, port: port))!;
+            Assert.DoesNotContain(10007, t.Uplinks);
+            var where = SwitchTables.Locate([t]);
+            Assert.Equal("Gi1/0/7", where[0x001122334470].Port);
+            Assert.Equal("lobby-ap", where[0x001122334470].Neighbor);
+            Assert.Equal(2, where[0x001122334470].DevicesOnPort);
+        });
+    }
+
+    [Fact]
     public Task Locates_devices_on_edge_ports_not_uplinks() => FakeSnmpAgent.Run(Access, async (ip, port) =>
     {
         var access = (await SwitchTables.ReadAsync(ip, SnmpCredential.V2c("public"), "access-sw", 2000, CancellationToken.None, port: port))!;

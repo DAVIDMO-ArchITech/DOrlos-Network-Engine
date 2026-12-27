@@ -97,7 +97,9 @@ public static class SwitchTables
                 if (parts.Length < 3) continue;
                 int ifIndex = IfIndexOf(int.Parse(parts[1]), basePorts);
                 // BITS, first octet MSB first: other, repeater, bridge, wlanAccessPoint, router, telephone, ...
-                bool infra = caps.TryGetValue(idx, out var c) && c.Length > 0 && ((c[0] & 0x20) != 0 || (c[0] & 0x08) != 0) && (c[0] & 0x04) == 0;
+                // A bridge or router leads to more of the network. Phones and access points bridge too, but they are where
+                // devices end up (a PC behind a phone, Wi-Fi devices behind an access point), so they are edge devices.
+                bool infra = caps.TryGetValue(idx, out var c) && c.Length > 0 && ((c[0] & 0x20) != 0 || (c[0] & 0x08) != 0) && (c[0] & 0x14) == 0;
                 neighbors.Add(new(ifIndex, PortName(ifIndex), v.AsText(), descs.GetValueOrDefault(idx), infra, "LLDP"));
             }
         }
