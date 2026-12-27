@@ -2,6 +2,21 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.51.0 (2026-12-26)
+
+- **The device classifier is in the engine** (`DeviceClassifier`). It was the Multi-Net Scanner's: every clue a scan collected (UPnP, SNMP and the device database, discovery answers, web pages, names, ports, MAC maker, TTL, greetings) votes for a type with a weight, and the strongest total wins. It keeps every vote and its reason, so apps can still show "Why we think so" and a close second. Services a computer runs still count for almost nothing. Apps pass a `DeviceClues` and get a `DeviceVerdict` back (type, confidence, reason, votes, OS guess).
+  - The move changes no answer. Old and new were run side by side on the demo network and on 20,000 generated devices: type, confidence, reason, every vote, the OS guess and the evidence all matched.
+  - The text rules gain the maker words IT.Show recognizes devices by: FortiOS, SonicOS, GlobalProtect, Gaia Portal, SmartConsole, Fireware, Firebox, Cyberoam, ZyWALL, USG FLEX, Zyxel ATP, ASDM, Firepower and Netgate (firewall); Arista, PowerSwitch and J-Web (network equipment); WebFig and AsusWRT (router); vSphere (hypervisor); HP Embedded Web Server (printer).
+- **The evidence list is in the engine** (`EvidenceBuilder`): every fact known about a device, with its source, time and confidence (1 to 100). The Scanner shows it in reports and saves it in .mnscan v2.
+- **Any app can read .mnscan files** (`SharedScan`). Version 2 keeps the saved votes and evidence. Version 1 files get both worked out again from the facts they do have. A file from a newer format is refused with a message that says so.
+- Fixes found in a real scan:
+  - A Bonjour name plus TTL 64 no longer reads "Apple / Linux" when the MAC maker is known and isn't Apple (a Roku said "Apple / Linux").
+  - Google Cast no longer fills in "Google" as the maker when the device doesn't name one (a Vizio TV with Cast built in read "Google").
+  - AirPlay answers that put a device UUID where the serial number goes (Roku) no longer give a serial.
+  - A discovery answer with no model gives the reason "answers Google Cast" instead of "Google Cast: media".
+  - `ScannedDevice.Name` skips a Bonjour name that is only the serial number (Rokus advertise themselves that way).
+- 29 new tests (143 in all).
+
 ## 0.50.6 (2026-12-25)
 
 - **Listening needs Windows 10 2004 or later, and now says so.** Packet Monitor (pktmon) is in Windows 10 from version 1809, but converting its captures to pcapng (`pktmon etl2pcap`) and its real-time view arrived in version 2004 (build 19041). On 1809 to 1909, `PktMonListener` started, captured, and then heard nothing, because no round could be converted. `PktMonListener.IsAvailable` is now false before build 19041 (new `MinimumBuild`), and `Start` says what's needed. Sources: Microsoft's `pktmon etl2pcap` and Packet Monitor pages (in-box from build 19041), SANS ISC diary 26186 (pktmon in the October 2018 update; pcapng conversion added in the May 2020 update). Found while making the Multi-Net Scanner 3.0 video.

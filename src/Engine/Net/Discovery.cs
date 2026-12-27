@@ -215,7 +215,7 @@ public static class DeviceProbes
             var r = d.RootElement;
             string? S(JsonElement e, string k) => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
             var info = r.TryGetProperty("device_info", out var di) ? di : default;
-            return new DiscoveryInfo("Google Cast", S(r, "name"), S(info, "model_name") ?? S(r, "model_name"), S(info, "manufacturer") ?? "Google",
+            return new DiscoveryInfo("Google Cast", S(r, "name"), S(info, "model_name") ?? S(r, "model_name"), S(info, "manufacturer"),
                 S(r, "cast_build_revision") ?? S(r, "build_version"), Kind: "media");
         }
         catch (JsonException) { return null; }
@@ -231,6 +231,12 @@ public static class DeviceProbes
             data = await res.Content.ReadAsByteArrayAsync(ct);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested) { return null; }
+        return ParseAirPlay(data);
+    }
+
+    /// <summary>Reads an AirPlay /info answer: name, model, maker, firmware and serial number.</summary>
+    public static DiscoveryInfo? ParseAirPlay(byte[] data)
+    {
         // Apple TVs and most receivers answer with a binary property list; some with an XML one.
         var dict = BinaryPlist.ReadTopDictionary(data) ?? XmlPlist(Encoding.UTF8.GetString(data));
         if (dict is null) return null;
@@ -240,7 +246,8 @@ public static class DeviceProbes
         if (model is null && name is null) return null;
         maker ??= model is not null && (model.StartsWith("AppleTV") || model.StartsWith("AudioAccessory") || model.StartsWith("Mac")) ? "Apple" : null;
         return new DiscoveryInfo("AirPlay", name, model, maker, dict.GetValueOrDefault("sourceVersion") ?? dict.GetValueOrDefault("osBuildVersion"),
-            dict.GetValueOrDefault("serialNumber"), "media");
+            // Some AirPlay receivers (Roku) put a device UUID where the serial number goes: that is not a serial.
+            dict.GetValueOrDefault("serialNumber") is { } sn && !Guid.TryParse(sn, out _) ? sn : null, "media");
     }
 
     private static Dictionary<string, string>? XmlPlist(string text)

@@ -89,10 +89,8 @@ The shared code behind **[D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO
 <td valign="top">
 
 **On the way** ([board](https://github.com/users/DAVIDMO-ArchITech/projects/3))
-- The device-type rules, shared by the Scanner and IT.Show
 - VLANs seen on a trunk port
-- `.mnscan` v2, so the apps open each other's scans
-- The evidence model under every fact
+- IT.Show opening Scanner scans and using the shared device-type rules
 
 </td>
 </tr>
@@ -133,9 +131,11 @@ IT.Show screenshots will follow.
 |---|---|---|
 | MAC makers | `OuiDatabase`, `OuiInfo`, `OuiBlock`, `MacAddress` | Offline maker lookup from the built-in `oui.db` (IEEE MA-L, MA-M, MA-S, IAB and CID blocks; the longest matching prefix wins). Can load a newer copy from `OuiDatabase.UserDbPath`. |
 | Database builder | `OuiBuilder` | Downloads the public lists and builds `oui.db` (the compressed `DMNSOUI1` format). |
-| Device types | `DeviceType`, `VendorRules` | 29 device types (plus Unknown), and a first guess from the maker name. |
+| Device types | `DeviceType`, `VendorRules`, `DeviceClassifier`, `DeviceClues` | 29 device types (plus Unknown). Every clue a scan collected votes for a type with a weight and a reason; the strongest total wins, and the votes explain the answer ("Why we think so"). |
+| Evidence | `Evidence`, `EvidenceBuilder`, `Facts` | Every fact about a device with its source, time and confidence, for explaining answers, merging scans and matching a device across scans. |
+| Saved scans | `SharedScan`, `ScannedDevice` | Reads `.mnscan` files from the Scanner: version 2 with its votes and evidence, and version 1 with both worked out again. |
 | Reference database | `ReferenceDb`, `PortDatabase`, `PortLists` | Shared SQLite store: every port with its best-known service and alternatives (IANA registry + our list), IANA service names (for mDNS), port presets, server and probe lists, brands with SNMP enterprise numbers, and device families. See [docs/REFERENCE-DB.md](docs/REFERENCE-DB.md). |
-| Device database | `DeviceDatabase`, `Evidence` | Names the maker, family and often the exact model from an SNMP object ID or description, built from maker MIBs and the public sources listed beside each batch in `data-intake/`. |
+| Device database | `DeviceDatabase`, `DeviceIdentity` | Names the maker, family and often the exact model from an SNMP object ID or description, built from maker MIBs and the public sources listed beside each batch in `data-intake/`. |
 | SNMP | `Snmp`, `SnmpClient`, `SnmpCredential` | v1, v2c and v3 get, walk and system info. |
 | Printers | `PrinterMib` | Model, serial, page count, status and supply levels. |
 | Switches | `SwitchTables` | Read-only MAC address tables, VLANs and LLDP/CDP neighbors, so a device can be placed on a switch port. |
@@ -144,7 +144,7 @@ IT.Show screenshots will follow.
 | Local network | `LocalNetworks`, `NeighborTable`, `Arp`, `WindowsNetInfo` | This PC's networks, the Windows neighbor table, ARP sweeps, adapters and routes. |
 | Listening | `PktMonListener`, `Frames`, `ArpWatch` | ARP, LLDP and CDP through Windows Packet Monitor (Windows 10 2004 or later), 802.1Q/QinQ VLAN tags, and IP conflicts. |
 
-Planned next: version 2 of the `.mnscan` file so the apps can open each other's scans. See the [board](https://github.com/users/DAVIDMO-ArchITech/projects/3).
+Planned next: VLANs on trunk ports, and IT.Show on the shared classifier and scan files. See the [board](https://github.com/users/DAVIDMO-ArchITech/projects/3).
 
 ## Using it from an app
 
