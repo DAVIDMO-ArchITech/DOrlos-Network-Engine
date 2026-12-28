@@ -7,12 +7,12 @@ dotnet run --project tools/OuiBuilder                 # downloads the latest sou
 dotnet run --project tools/OuiBuilder -- <folder>     # uses files already in <folder>
 ```
 
-The folder form expects `ieee_oui.csv`, `ieee_mam.csv`, `ieee_oui36.csv`, `ieee_iab.csv`, `ieee_cid.csv`, `manuf.gz` and `maclookup.csv`. Any can be missing except `ieee_oui.csv`.
+The folder form expects `ieee_oui.csv`, `ieee_mam.csv`, `ieee_oui36.csv`, `ieee_iab.csv`, `ieee_cid.csv`, `manuf.gz` and `macs.json` (from mac-tracker). Any can be missing except `ieee_oui.csv`.
 
 ## How the sources are merged
 
 1. Every block from every source is keyed by (prefix length, prefix): 24-bit MA-L, 28-bit MA-M, 36-bit MA-S/IAB.
-2. **Name:** the IEEE or maclookup.app spelling, fixed when it's ALL CAPS (`TP-LINK TECHNOLOGIES CO.,LTD.` → `TP-Link Technologies Co.,Ltd.`). Wireshark's long name is used only for blocks no other source has.
+2. **Name:** the IEEE spelling, or for a block IEEE has withdrawn, the last owner mac-tracker recorded,, fixed when it's ALL CAPS (`TP-LINK TECHNOLOGIES CO.,LTD.` → `TP-Link Technologies Co.,Ltd.`). Wireshark's long name is used only for blocks no other source has.
 3. **Short name:** legal suffixes and leading place names are removed, leaving at most 4 words (`Hangzhou Hikvision Digital Technology Co.,Ltd.` → `Hikvision Digital Technology`).
 4. **Country:** taken from the end of the IEEE address. Only real ISO codes count, and a trailing US state code means the US.
 5. **Device type:** from `VendorRules`. A *strong* match means the maker only makes that kind of device (Hikvision → camera). A *weak* match means it usually does (Hon Hai → PC).

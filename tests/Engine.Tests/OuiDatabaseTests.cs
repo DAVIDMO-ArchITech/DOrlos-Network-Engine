@@ -25,6 +25,35 @@ public class OuiDatabaseTests
         Assert.Contains(expected, info!.Vendor, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Theory]
+    [InlineData("52:54:00:12:34:56", "QEMU")]     // KVM, Proxmox and libvirt guests
+    [InlineData("B0:C4:20:00:00:01", "Bochs")]
+    public void NamesVirtualNicsNoRegistryLists(string mac, string expected)
+    {
+        var info = Db.Lookup(mac);
+        Assert.NotNull(info);
+        Assert.Contains(expected, info!.Vendor);
+        Assert.Equal(DeviceType.VirtualMachine, info.Type);
+    }
+
+    [Fact]
+    public void QemuMacIsNotCalledRandomized()
+    {
+        // 52:54:00 has the locally administered bit set, like a phone's private address, but a maker matches it.
+        Assert.True(MacAddress.TryParse("52:54:00:12:34:56", out var mac));
+        Assert.True(MacAddress.IsLocallyAdministered(mac));
+        Assert.NotNull(Db.Lookup(mac));
+    }
+
+    [Fact]
+    public void BlocksIeeeListsMoreThanOnceKeepEveryOwner()
+    {
+        var info = Db.Lookup("08:00:30:00:00:01");   // Network Research Corp, CERN and RMIT
+        Assert.NotNull(info);
+        Assert.Contains(" / ", info!.Vendor);
+        Assert.Contains("CERN", info.Vendor, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void CiscoPrefix()
     {
@@ -68,7 +97,7 @@ public class OuiDatabaseTests
                   "MA-L,AABBCC,\"HIKVISION DIGITAL TECHNOLOGY CO.,LTD.\",\"No.555 Qianmo Road Hangzhou Zhejiang 310052 CN\"\n"; // quoted, as IEEE writes it
         var built = OuiBuilder.Build(new Dictionary<string, byte[]> { ["IEEE MA-L"] = Encoding.UTF8.GetBytes(csv) },
                                      new DateTime(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc));
-        Assert.Equal(1, built.Entries);
+        Assert.Equal(1 + 4, built.Entries);   // plus the four built-in virtual NIC prefixes
         var db = OuiDatabase.Load(built.Data);
         var info = db.Lookup("AA:BB:CC:01:02:03");
         Assert.NotNull(info);

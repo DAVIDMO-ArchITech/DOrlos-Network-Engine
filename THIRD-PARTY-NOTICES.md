@@ -9,8 +9,8 @@ The built-in MAC vendor database (`src/Engine/Data/oui.db`) is compiled from the
 **IEEE Registration Authority.** Public listings of MA-L, MA-M, MA-S, IAB and CID assignments.
 https://standards.ieee.org/products-programs/regauth/
 
-**maclookup.app.** MAC address vendor database (CSV download).
-MAC address data provided by [maclookup.app](https://maclookup.app/).
+**mac-tracker** by runZero, Inc. (`data/macs.json`): the history of every IEEE MAC assignment since about 1998, used for blocks IEEE has since withdrawn.
+https://github.com/runZeroInc/mac-tracker · MIT License, Copyright (c) 2017-2026 runZero, Inc., Copyright (c) 2015-2016 HD Moore, Copyright (c) 2014 dutchcoders.
 
 **Wireshark `manuf`.** The Wireshark project's manufacturer list.
 https://www.wireshark.org/tools/oui-lookup.html · Wireshark is distributed under GPL-2.0-or-later. Only factual prefix-to-name data is used from it, and no Wireshark code is included.

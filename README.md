@@ -24,7 +24,7 @@ The shared code behind **[D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO
 
 | | |
 |---|---|
-| 🏷️ **Who made it** | 59,678 IEEE blocks from 34,224 makers in 700 KB. Longest prefix wins, about 0.2 µs a lookup. Private (randomized) MACs are spotted, never guessed. |
+| 🏷️ **Who made it** | 59,850 IEEE blocks from 34,308 makers in 706 KB. Longest prefix wins, about 0.2 µs a lookup. Private (randomized) MACs are spotted, never guessed. |
 | 🔎 **Exactly what it is** | 14,513 exact models from 255 makers, matched on the SNMP sysObjectID, plus all ~68,000 IANA enterprise numbers behind them. |
 | 🔌 **What each port means** | 12,002 port names. The device's maker decides first: 8000 on a Hikvision is "Hikvision", not "HTTP-alt". Every port list the apps scan lives here too. |
 | 📡 **Ask without a login** | 18 discovery protocols, from UPnP, mDNS and NetBIOS to Roku, Shelly, QNAP, iLO and Redfish, plus ping, ARP sweeps, TCP greetings, web titles and certificates. |
@@ -64,7 +64,7 @@ The shared code behind **[D.Orlo's Multi-Net Scanner](https://github.com/DAVIDMO
 **Knowledge, not just lookups**
 - Product status: current, end-of-sale or end-of-support, and how each family is managed
 - Every port from 0 to 65535 answers, down to its IANA range
-- Three MAC sources merged into one: IEEE, Wireshark's manuf and maclookup.app
+- Three MAC sources merged into one: IEEE, Wireshark's manuf and runZero's mac-tracker (the history of every IEEE assignment since about 1998)
 - Weighted type votes, each with its reason
 
 </td>
