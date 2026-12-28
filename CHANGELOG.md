@@ -2,6 +2,16 @@
 
 Versions of D.Orlo's Network Engine. The engine has its own version, separate from the apps built on it: a fix that only touches the engine bumps only this one.
 
+## 0.52.0 (2026-12-28)
+
+The MAC database's third source is now runZero's mac-tracker, in place of maclookup.app.
+
+- **runZero mac-tracker replaces maclookup.app.** It's MIT-licensed, synced with IEEE twice a day, and holds every IEEE add, change and delete since about 1998. Blocks IEEE has withdrawn keep the last owner they had. 59,850 blocks from 34,308 makers (was 59,678).
+- **Checked against Nmap's list and Ringmast4r's OUI-Master-Database.** Neither has a block we don't. We hold 81 that Ringmast4r doesn't (79 registered since its last build, plus 2 current IEEE blocks it drops), and 4 owner names IEEE changed on Dec 21–24 are already current here.
+- **Virtual machine NICs are named.** QEMU / KVM (52:54:00, used by Proxmox and libvirt), Bochs, PearPC and Cooperative Linux never registered a block, so no registry lists them. They're built in now, typed as Virtual Machine.
+- **A KVM guest is no longer called a phone with a private address.** 52:54:00 has the locally administered bit set, like a randomized Wi-Fi MAC. A MAC now counts as randomized only when no maker matches it (`SharedScan`).
+- **Blocks IEEE lists more than once keep every owner.** 08:00:30 reads "Network Research Corporation / Royal Melbourne Inst of Tech / CERN", not just the last row.
+
 ## 0.51.1 (2026-12-26)
 
 Quiet wrong answers found in a review. None of them crashed anything.

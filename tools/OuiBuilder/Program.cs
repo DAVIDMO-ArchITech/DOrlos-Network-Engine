@@ -12,7 +12,7 @@ if (args.Length > 0)
     var names = new Dictionary<string, string>
     {
         ["IEEE MA-L"] = "ieee_oui.csv", ["IEEE MA-M"] = "ieee_mam.csv", ["IEEE MA-S"] = "ieee_oui36.csv",
-        ["IEEE IAB"] = "ieee_iab.csv", ["IEEE CID"] = "ieee_cid.csv", ["Wireshark manuf"] = "manuf.gz", ["maclookup.app"] = "maclookup.csv",
+        ["IEEE IAB"] = "ieee_iab.csv", ["IEEE CID"] = "ieee_cid.csv", ["Wireshark manuf"] = "manuf.gz", ["mac-tracker"] = "macs.json",
     };
     files = names.Where(kv => File.Exists(Path.Combine(dir, kv.Value)))
                  .ToDictionary(kv => kv.Key, kv => File.ReadAllBytes(Path.Combine(dir, kv.Value)));

@@ -9,7 +9,8 @@ namespace DOrlos.Network;
 /// Builds the offline MAC database by merging:
 ///   • the five official IEEE registries (MA-L, MA-M, MA-S, IAB, CID): the authoritative source
 ///   • Wireshark's "manuf" file: adds short names and a few well-known ranges
-///   • the maclookup.app database: adds historical / withdrawn assignments
+///   • runZero's mac-tracker (MIT): every IEEE add, change and delete since about 1998, so blocks IEEE has
+///     withdrawn still get their last owner's name
 /// Names are cleaned and SHOUTING CAPS registry names are turned into readable names,
 /// and every block gets a likely device type from <see cref="VendorRules"/>.
 /// </summary>
@@ -25,14 +26,24 @@ public static partial class OuiBuilder
         new("IEEE IAB", "https://standards-oui.ieee.org/iab/iab.csv"),
         new("IEEE CID", "https://standards-oui.ieee.org/cid/cid.csv"),
         new("Wireshark manuf", "https://www.wireshark.org/download/automated/data/manuf.gz"),
-        new("maclookup.app", "https://maclookup.app/downloads/csv-database/get-db"),
+        new("mac-tracker", "https://raw.githubusercontent.com/runZeroInc/mac-tracker/refs/heads/main/data/macs.json"),
+    ];
+
+    /// <summary>Default guest NIC prefixes of emulators that never registered one (from each project's own documentation).</summary>
+    private static readonly (ulong Prefix, string Name)[] VirtualNics =
+    [
+        (0x525400, "QEMU / KVM virtual NIC"),
+        (0xB0C420, "Bochs virtual NIC"),
+        (0xDEADCA, "PearPC virtual NIC"),
+        (0x00FFD1, "Cooperative Linux virtual NIC"),
     ];
 
     private sealed class Rec
     {
-        public string? Ieee, Lookup, WsLong, WsShort, Country;
+        public string? Ieee, History, WsLong, WsShort, Country;
         public OuiBlock Block = OuiBlock.Other;
         public bool Private;
+        public DeviceType? Type;
     }
 
     public sealed record BuildResult(byte[] Data, int Entries, string Summary);
@@ -50,9 +61,7 @@ public static partial class OuiBuilder
             progress?.Report($"Downloading {src.Name}…");
             try
             {
-                var url = src.Url;
-                if (src.Name == "maclookup.app") url = await ResolveMacLookupUrl(http, ct) ?? url;
-                result[src.Name] = await http.GetByteArrayAsync(url, ct);
+                result[src.Name] = await http.GetByteArrayAsync(src.Url, ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -61,14 +70,6 @@ public static partial class OuiBuilder
         }
         if (!result.ContainsKey("IEEE MA-L")) throw new InvalidOperationException("Couldn't download the IEEE registry. Check the internet connection and try again.");
         return result;
-    }
-
-    /// <summary>maclookup.app's download link carries a token that is printed on its download page.</summary>
-    private static async Task<string?> ResolveMacLookupUrl(HttpClient http, CancellationToken ct)
-    {
-        var page = await http.GetStringAsync("https://maclookup.app/downloads/csv-database", ct);
-        var m = Regex.Match(page, "href=\"(/downloads/csv-database/get-db[^\"]*)\"");
-        return m.Success ? "https://maclookup.app" + System.Net.WebUtility.HtmlDecode(m.Groups[1].Value) : null;
     }
 
     // ── Build ─────────────────────────────────────────────────────────────────
@@ -94,7 +95,9 @@ public static partial class OuiBuilder
                 var org = Clean(row[2]);
                 r.Block = block;
                 if (org.Equals("Private", StringComparison.OrdinalIgnoreCase)) r.Private = true;
-                else r.Ieee = org;
+                // A few blocks are listed more than once (08:00:30 has three owners): keep every name.
+                else if (r.Ieee == null) r.Ieee = org;
+                else if (!r.Ieee.Split(" / ").Any(x => Normalize(x) == Normalize(org))) r.Ieee += " / " + org;
                 r.Country ??= CountryFromAddress(row.Count > 3 ? row[3] : "");
                 n++;
             }
@@ -127,21 +130,38 @@ public static partial class OuiBuilder
             counts.Add($"Wireshark: {n:N0}");
         }
 
-        if (files.TryGetValue("maclookup.app", out var ml))
+        // mac-tracker: { "001A2B000000/24": [ { "d": date, "t": "add"|"change"|"delete", "o": owner, ... }, ... ] }.
+        // The last record that names an owner is used, so a block IEEE has since deleted keeps the name it last had.
+        if (files.TryGetValue("mac-tracker", out var mt))
         {
             int n = 0;
-            foreach (var row in Csv(Encoding.UTF8.GetString(ml)).Skip(1))
+            using var doc = System.Text.Json.JsonDocument.Parse(mt);
+            foreach (var block in doc.RootElement.EnumerateObject())
             {
-                if (row.Count < 2 || !TryHexPrefix(row[0], out int bits, out ulong prefix)) continue;
+                var key = block.Name;
+                int slash = key.IndexOf('/');
+                if (slash < 0 || !int.TryParse(key[(slash + 1)..], NumberStyles.Integer, CultureInfo.InvariantCulture, out int bits) || bits is not (24 or 28 or 36)) continue;
+                var hex = key[..slash];
+                if (hex.Length < bits / 4 || !ulong.TryParse(hex[..(bits / 4)], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ulong prefix)) continue;
+                string? owner = null;
+                foreach (var rec in block.Value.EnumerateArray())
+                    if (rec.TryGetProperty("o", out var o) && o.GetString() is { Length: > 0 } name) owner = Clean(name);
+                if (owner == null) continue;
                 var r = Get(bits, prefix);
-                var vendor = Clean(row[1]);
-                if (vendor.Length > 0 && !vendor.Equals("Private", StringComparison.OrdinalIgnoreCase)) r.Lookup = vendor;
-                if (row.Count > 2 && row[2].Equals("true", StringComparison.OrdinalIgnoreCase)) r.Private = true;
-                if (r.Block == OuiBlock.Other && row.Count > 3)
-                    r.Block = row[3] switch { "MA-L" => OuiBlock.MaL, "MA-M" => OuiBlock.MaM, "MA-S" => OuiBlock.MaS, "IAB" => OuiBlock.Iab, "CID" => OuiBlock.Cid, _ => OuiBlock.Other };
+                if (owner.Equals("Private", StringComparison.OrdinalIgnoreCase)) r.Private = true;
+                else r.History = owner;
                 n++;
             }
-            counts.Add($"maclookup.app: {n:N0}");
+            counts.Add($"mac-tracker: {n:N0}");
+        }
+
+        // Virtual NICs: the default prefixes these emulators give a guest. None is an IEEE registration
+        // (QEMU's 52:54:00 even has the locally administered bit set), so no public registry lists them.
+        foreach (var (prefix, name) in VirtualNics)
+        {
+            var r = Get(24, prefix);
+            if (r.Ieee != null || r.History != null) continue;
+            r.Ieee = name; r.Type = DeviceType.VirtualMachine;
         }
 
         // Strings are de-duplicated into one table.
@@ -161,7 +181,7 @@ public static partial class OuiBuilder
             if (longName.Length == 0) longName = r.Private ? "Private (registered, owner not listed)" : r.WsShort ?? "";
             if (longName.Length == 0) continue;
             var shortName = MakeShort(longName);
-            var (type, strong) = VendorRules.Classify(longName);
+            var (type, strong) = r.Type is { } fixedType ? (fixedType, true) : VendorRules.Classify(longName);
             byte flags = (byte)((r.Private ? 1 : 0) | (strong ? 2 : 0) | ((int)r.Block << 2));
             rows.Add((bits, prefix, Str(longName), Str(shortName), Str(CountryName(r.Country)), type, flags));
         }
@@ -209,13 +229,13 @@ public static partial class OuiBuilder
     // ── Name cleaning ─────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Official IEEE spelling first (maclookup.app mirrors it). ALL-CAPS registry names are made readable with
+    /// Official IEEE spelling first, then the last name mac-tracker recorded for the block. ALL-CAPS registry names are made readable with
     /// <see cref="SmartCase"/>, which keeps acronyms (TP-LINK → TP-Link, RCH SPA → RCH SpA). Wireshark's long names are
     /// mechanically title-cased ("Tp-Link", "Rch Spa"), so they are only used when no other source has the block.
     /// </summary>
     private static string PickName(Rec r)
     {
-        var official = new[] { r.Ieee, r.Lookup }.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s));
+        var official = new[] { r.Ieee, r.History }.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s));
         if (official != null) return IsShouting(official) ? SmartCase(official) : official;
         return r.WsLong ?? "";
     }
@@ -238,7 +258,7 @@ public static partial class OuiBuilder
         ["BV"] = "BV", ["NV"] = "NV", ["AB"] = "AB", ["AS"] = "AS", ["OY"] = "Oy", ["SAS"] = "SAS", ["KK"] = "KK",
         ["JSC"] = "JSC", ["OOO"] = "OOO", ["ZAO"] = "ZAO", ["ULC"] = "ULC", ["LP"] = "LP", ["LLP"] = "LLP",
         ["TECH"] = "Tech", ["TECHNOLOGY"] = "Technology", ["ELECTRONICS"] = "Electronics", ["NETWORKS"] = "Networks",
-        ["IOT"] = "IoT", ["WIFI"] = "WiFi", ["TV"] = "TV", ["USA"] = "USA", ["UK"] = "UK", ["IT"] = "IT",
+        ["CERN"] = "CERN", ["IOT"] = "IoT", ["WIFI"] = "WiFi", ["TV"] = "TV", ["USA"] = "USA", ["UK"] = "UK", ["IT"] = "IT",
     };
 
     /// <summary>"SHENZHEN BILIAN ELECTRONIC CO.,LTD" → "Shenzhen Bilian Electronic Co.,Ltd". Short tokens (≤3 letters) are kept as acronyms.</summary>

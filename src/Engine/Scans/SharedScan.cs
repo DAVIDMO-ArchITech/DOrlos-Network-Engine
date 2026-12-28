@@ -122,7 +122,7 @@ public sealed class ScannedDevice
             if (MacAddress.TryParse(Mac, out var mac))
             {
                 oui = OuiDatabase.Shared.Lookup(mac);
-                RandomizedMac = MacAddress.IsLocallyAdministered(mac) && oui?.Block != OuiBlock.Cid;
+                RandomizedMac = MacAddress.IsLocallyAdministered(mac) && oui is null; // CID blocks and virtual NICs (QEMU 52:54:00) are locally administered too
                 if (oui != null) { Vendor ??= oui.Vendor; VendorShort ??= oui.ShortName; }
             }
             var saidOs = OsGuess;
